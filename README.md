@@ -1,60 +1,38 @@
-# SSID for Clash (Asuswrt-Merlin Addon)
+# SSID for Clash
+
+**Switch Wi-Fi. Connect with Clash.**
 
 **English** | [简体中文](./README.zh-CN.md)
 
-![SSID for Clash](./docs/assets/hero-banner.svg)
+SSID for Clash brings your router's Clash setup to a Wi-Fi network of your choice. Connect a phone, laptop, Apple TV, or game console, and its traffic follows your existing Clash rules—without installing a proxy client or entering proxy settings on each device. Keep the devices that need Clash on this dedicated Wi-Fi, while the rest of your household uses its everyday network. Manage the binding, view its status, and run health checks from the Merlin dashboard.
 
-A native Web UI Addon for **Asuswrt-Merlin 3006** (hardware-verified baseline: **ASUS RT-BE86U / 3006.102.9**) that binds an isolated **SDN / VLAN Wi-Fi (SSID)** to an existing **Clash for Merlin (Mihomo core)** installation for **Fail-Closed transparent proxying (IPv4 TCP/UDP TProxy + DNS interception)**—while keeping your main LAN completely untouched and preserving cross-subnet LAN interop and Bonjour / AirPlay discovery.
+[Quick start](#quick-start) · [Compatibility](#requirements--compatibility) · [Download 2.0](https://github.com/Terryyyds/ssid-for-clash/releases/tag/v2.0)
 
-> **Scope & Design Contract**: This addon focuses solely on traffic orchestration, safety boundaries, and lifecycle supervision between an isolated Wi-Fi network and Mihomo. It **does not** bundle Clash/Mihomo binaries, subscriptions, or rule sets, and **never writes to your Mihomo YAML or restarts the core automatically**.
+## Why use it?
 
----
+You want Clash on a few devices at home. Some are easy to configure; others, such as a TV or game console, make running a proxy client less practical. As more devices join, maintaining separate settings becomes a chore.
 
-## Why This Addon Exists
+SSID for Clash makes that choice part of joining Wi-Fi. Configure the dedicated network once, then connect the devices you want to use it.
 
-Router-level transparent proxying usually forces an awkward trade-off:
-- **Global transparent proxy on the main LAN**: risks breaking family devices, smart-home / IoT hardware, domestic services, or latency-sensitive traffic;
-- **Per-device proxy clients**: impractical or impossible for Apple TV, gaming consoles, guest phones, or temporary devices;
-- **Ad-hoc `iptables` scripts on a guest SSID**: fragile across firewall rebuilds, prone to IPv4/IPv6 traffic leaks when Clash stops, breaks AirPlay / LAN discovery across VLANs, and silently breaks when someone edits Clash settings in the UI.
+| What you want | How SSID for Clash helps |
+| --- | --- |
+| Use Clash on a TV, console, or temporary device | Join the dedicated Wi-Fi and use the router's existing Clash setup. |
+| Manage several phones and computers | Keep proxy selection and routing rules together in Clash, with client devices sharing that setup. |
+| Keep everyday household networking familiar | Leave other devices on the main Wi-Fi with their usual internet routing and DNS. |
+| Reach local devices and use casting | Preserve access between the two networks, with Bonjour discovery for services such as AirPlay. |
 
-**SSID for Clash 2.0** provides a clean, observable, and reversible middle ground:
-- **Zero intrusion on Main Wi-Fi**: the primary LAN keeps its original WAN routing and DNS path;
-- **Connect-and-proxy dedicated SSID**: any device joining the bound isolated SSID gets rule-based Mihomo transparent proxying with zero client setup;
-- **Seamless cross-subnet LAN & AirPlay**: bidirectional main-LAN <-> proxy-LAN access is preserved, with managed Avahi mDNS reflection for Bonjour / AirPlay discovery;
-- **Engineered safeguards**: Fail-Closed firewall ordering, IPv6 blocking on the bound bridge, Clash UI pre-save guard, health diagnostics, clean unbind, and rollback-capable install/uninstall scripts.
+## What you get
 
----
+- **A dedicated Wi-Fi for Clash.** Choose an existing independent SSID in the Merlin dashboard. Bind, switch, or unbind it from one page.
+- **Your existing routing rules.** Direct and proxied connections follow the rules you already manage in Clash.
+- **Status you can see.** Separate binding and health sections show the current network, core status, DNS, and proxy-group checks. Active checks retry once after an initial failure.
+- **Automatic rule maintenance.** Startup and firewall hooks, backed by a periodic check, restore the binding's rules after router restarts or firewall rebuilds.
+- **Configuration checks before saving.** The compatible Clash UI checks DNS and proxy settings needed by the bound Wi-Fi before accepting changes.
+- **A clear path back.** Unbind through the dashboard, or use the included uninstall and supported legacy migration tools.
 
-## Key Features
+## How it fits your network
 
-- **Native SDN / VLAN Discovery**: Reads Asuswrt-Merlin 3006 NVRAM tables (`sdn_rl`, `vlan_rl`, `subnet_rl`, `apg*_ssid`) and cross-checks live kernel interfaces/routes, allowing binding only to active isolated Wi-Fi bridges whose subnets do not overlap the main LAN.
-- **IPv4 TProxy + DNS Transparent Interception**:
-  - Redirects TCP/UDP traffic via `xt_TPROXY` (`mark 0x40000000`, routing `table 154`, rule `priority 19`) to Mihomo port `17890`;
-  - Intercepts TCP/UDP port `53` via `DNAT` to `<bound gateway>:1053` (Mihomo `redir-host` DNS);
-  - Automatically bypasses local addresses, main LAN subnet, and RFC reserved ranges.
-- **Fail-Closed Ordering & IPv6 Leak Prevention**:
-  - Deploys `PW54_FWD` `DROP` rules before enabling `TPROXY` interception, preventing proxy-Wi-Fi traffic from falling back directly to WAN if Mihomo stops;
-  - Drops IPv6 traffic on the bound bridge via `ip6tables` (`PW54_*`) to prevent IPv6 bypass leaks.
-- **Main-LAN Interop & Bonjour (mDNS) Reflector**:
-  - Explicitly allows bidirectional forwarding between the bound subnet and the main LAN subnet, as well as router management ports (`80,8443,9090`) and mDNS (`224.0.0.251:5353`);
-  - Safely manages `/jffs/configs/avahi-daemon.conf.add` (`enable-reflector=yes`) for cross-subnet AirPlay / Bonjour discovery (refuses to overwrite if custom non-addon Avahi directives are detected).
-- **Atomic Rule Reconciliation & Self-Healing**:
-  - Isolates all netfilter rules inside dedicated `PW54_*` chains (`PW54_IN`, `PW54_FWD`, `PW54_DNS`, `PW54_PRE`, `PW54_OUT`), performs canonical ordered chain comparison, and updates each table atomically via `iptables-restore --noflush` / `ip6tables-restore --noflush`;
-  - Refuses writes on foreign chain references or policy routing collisions;
-  - Integrates `services-start`, `firewall-start`, `service-event` hooks and a 60-second Cron reconciler (`ProxyWifiReconcile`) to survive firewall rebuilds and network restarts.
-- **Native Merlin Web UI & Two-Tier Health Diagnostics**:
-  - Registers a native **SSID for Clash** page in the Merlin UI for binding, switching, unbinding, and quick links to Merlin SDN settings, Clash, and MetaCubeXD;
-  - Background reconciliation checks Mihomo process status, `17890`/`1053` TCP/UDP sockets, `/yml/json` config contract compatibility, and security hygiene (`7890` mixed-port scope, API secret status);
-  - Supports on-demand active probing (DNS resolution test via `dig` or API fallback + `MATCH` proxy-group latency check, each retrying once on initial failure).
-- **Clash UI Save Guard (No YAML Writes)**:
-  - Patches the compatible `clashUI.asp` with optimistic concurrency detection and pre-save contract validation, blocking accidental saves (such as disabling DNS, switching to `fake-ip`, or changing `tproxy-port`) while a proxy SSID is bound.
-- **Verified Install / Uninstall / Migration & Offline Tests**:
-  - Includes `--check` preflight validation, `SHA256SUMS` verification, automatic rollback on failure, and exact-fingerprint migration from supported 1.x setups;
-  - Ships an offline test suite covering shell/UI syntax, Clash UI guard edge cases, mocked firewall idempotency/recovery, probe retries, and isolated install/uninstall lifecycles.
-
----
-
-## Architecture Overview
+The main Wi-Fi keeps its usual internet path. Devices on the dedicated Wi-Fi follow Clash's routing rules, while local access and Bonjour discovery connect the two networks.
 
 ![Network Topology](./docs/assets/network-topology.svg)
 
@@ -62,8 +40,8 @@ Router-level transparent proxying usually forces an awkward trade-off:
 
 ## Requirements & Compatibility
 
-- **Router & Firmware**: ASUS **RT-BE86U**, Asuswrt-Merlin 3006 series (verified runtime baseline: `3006.102.9`). `install.sh` explicitly enforces `productid == RT-BE86U`; this is **not** a universal installer for arbitrary Merlin models.
-- **Prerequisite Addon**: A working compatible `clash_for_merlin` `storage-manager` installation (verified core: Mihomo `v1.19.33`, exposing `/yml/json` API and mounted `menuTree.js`).
+- **Router & firmware**: ASUS **RT-BE86U** running Asuswrt-Merlin 3006 (verified baseline: `3006.102.9`). The 2.0 installer supports this model and checks it before installation.
+- **Clash setup**: A working compatible **Clash for Merlin** `storage-manager` installation, with your proxy service and rules already configured. The verified core is Mihomo `v1.19.33`; integration uses the addon's `/yml/json` API and mounted `menuTree.js`.
 - **Merlin Settings**:
   - Enable **JFFS custom scripts and configs** under *Administration → System* (at least 1 MiB free space on `/jffs`);
   - Create an isolated Wi-Fi / SDN network under *Network (SDN)* with DHCP enabled and a subnet that does not overlap your main LAN.
@@ -72,16 +50,22 @@ Router-level transparent proxying usually forces an awkward trade-off:
 
 ## Quick Start
 
-### 1. Install the Addon
+### 1. Install the addon
 
 > Operate from **Main Wi-Fi or wired Main LAN** and keep an SSH session open.
 
-Download `ssid-for-clash-2.0.tar.gz` from the [GitHub Releases](https://github.com/Terryyyds/ssid-for-clash/releases) page, upload it to the router, and run preflight + installation:
+Download `ssid-for-clash-2.0.tar.gz` from [GitHub Releases](https://github.com/Terryyyds/ssid-for-clash/releases/tag/v2.0). The example below uses router address `192.168.50.1`, user `admin`, and SSH port `2222`; substitute your own settings.
+
+Run on your computer:
 
 ```sh
 scp -O -P 2222 ssid-for-clash-2.0.tar.gz admin@192.168.50.1:/tmp/
 ssh -p 2222 admin@192.168.50.1
+```
 
+Then run on the router:
+
+```sh
 cd /tmp
 tar -xzf ssid-for-clash-2.0.tar.gz
 cd ssid-for-clash-2.0
@@ -90,11 +74,11 @@ sh install.sh --check
 sh install.sh --install
 ```
 
-Refresh the Merlin Web UI after installation; **SSID for Clash** will appear in the menu. Fresh installations start **unbound** and never take over any network automatically.
+Refresh the Merlin dashboard after installation; **SSID for Clash** will appear in the menu. Select and bind your Wi-Fi when you are ready.
 
-### 2. Verify Clash / Mihomo Config Contract
+### 2. Check the Clash / Mihomo settings
 
-In the Clash UI, verify your running Mihomo config satisfies this contract (your existing subscriptions, proxy groups, and rules remain untouched):
+In Clash UI Management, check that the running Mihomo configuration includes these settings. Continue managing subscriptions, proxy groups, and routing rules in Clash:
 
 ```yaml
 mode: rule
@@ -107,13 +91,13 @@ dns:
   listen: <selected SSID gateway>:1053   # e.g. 192.168.52.1:1053; wildcard listen is allowed with firewall protection
 ```
 
-> **Note**: Default `fake-ip` mode is incompatible because the default Fake-IP CIDR (`198.18.0.0/15`) overlaps the firewall's reserved-range bypass list.
+> **DNS mode:** Use `redir-host`. The addon's local-address bypass range, `198.18.0.0/15`, covers the default Fake-IP pool.
 
-### 3. Bind & Verify
+### 3. Bind your Wi-Fi and try it
 
 1. Open **SSID for Clash** in the Merlin Web UI, select your isolated SSID, and click **应用绑定** (Apply Binding).
 2. Click **完整健康检测** (Full Health Check) and confirm Mihomo process, TProxy TCP/UDP, DNS 1053, config compatibility, and active probes pass.
-3. Connect a client device to the bound SSID (with any on-device Clash/VPN turned off) and verify domestic `DIRECT` traffic, proxied traffic in MetaCubeXD, unaffected Main LAN internet access, and cross-subnet AirPlay / Bonjour discovery.
+3. Connect a device to the bound Wi-Fi and turn off its on-device proxy or VPN for this check. Open sites covered by your `DIRECT` and proxy rules, inspect the connections in MetaCubeXD, and try local access or AirPlay discovery. Check normal internet access on the main Wi-Fi as well.
 
 SSH verification commands:
 
@@ -141,7 +125,7 @@ The uninstaller verifies no active binding or residual `PW54_*` rules exist, res
 
 ### In-Place Upgrade from Legacy 1.x (Optional)
 
-Intended **only** for installations matching the exact legacy 1.x SHA-256 fingerprints verified inside `upgrade.sh`:
+For supported 1.x installations, `upgrade.sh --check` verifies the existing files before migration:
 
 ```sh
 sh upgrade.sh --check
@@ -150,6 +134,40 @@ sh upgrade.sh --install
 ```
 
 To roll back from ordinary LAN: `sh upgrade.sh --rollback`.
+
+---
+
+## Technical details
+
+<details>
+<summary>Traffic handling, rule maintenance, and diagnostics</summary>
+
+- **Native SDN / VLAN Discovery**: Reads Asuswrt-Merlin 3006 NVRAM tables (`sdn_rl`, `vlan_rl`, `subnet_rl`, `apg*_ssid`) and cross-checks live kernel interfaces/routes, allowing binding only to active isolated Wi-Fi bridges whose subnets do not overlap the main LAN.
+- **IPv4 TProxy + DNS Transparent Interception**:
+  - Redirects TCP/UDP traffic via `xt_TPROXY` (`mark 0x40000000`, routing `table 154`, rule `priority 19`) to Mihomo port `17890`;
+  - Intercepts TCP/UDP port `53` via `DNAT` to `<bound gateway>:1053` (Mihomo `redir-host` DNS);
+  - Automatically bypasses local addresses, main LAN subnet, and RFC reserved ranges.
+- **Fail-Closed Ordering & IPv6 Leak Prevention**:
+  - Deploys `PW54_FWD` `DROP` rules before enabling `TPROXY` interception, preventing proxy-Wi-Fi traffic from falling back directly to WAN if Mihomo stops;
+  - Drops IPv6 traffic on the bound bridge via `ip6tables` (`PW54_*`) to prevent IPv6 bypass leaks.
+- **Main-LAN Interop & Bonjour (mDNS) Reflector**:
+  - Explicitly allows bidirectional forwarding between the bound subnet and the main LAN subnet, as well as router management ports (`80,8443,9090`) and mDNS (`224.0.0.251:5353`);
+  - Safely manages `/jffs/configs/avahi-daemon.conf.add` (`enable-reflector=yes`) for cross-subnet AirPlay / Bonjour discovery (refuses to overwrite if custom non-addon Avahi directives are detected).
+- **Rule Reconciliation & Recovery**:
+  - Isolates all netfilter rules inside dedicated `PW54_*` chains (`PW54_IN`, `PW54_FWD`, `PW54_DNS`, `PW54_PRE`, `PW54_OUT`), performs canonical ordered chain comparison, and updates each table atomically via `iptables-restore --noflush` / `ip6tables-restore --noflush`;
+  - Refuses writes on foreign chain references or policy routing collisions;
+  - Integrates `services-start`, `firewall-start`, `service-event` hooks and a 60-second Cron reconciler (`ProxyWifiReconcile`) to survive firewall rebuilds and network restarts.
+- **Native Merlin Web UI & Two-Tier Health Diagnostics**:
+  - Registers a native **SSID for Clash** page in the Merlin UI for binding, switching, unbinding, and quick links to Merlin SDN settings, Clash, and MetaCubeXD;
+  - Background reconciliation checks Mihomo process status, `17890`/`1053` TCP/UDP sockets, `/yml/json` config contract compatibility, and security hygiene (`7890` mixed-port scope, API secret status);
+  - Supports on-demand active probing (DNS resolution test via `dig` or API fallback + `MATCH` proxy-group latency check, each retrying once on initial failure).
+- **Clash UI Save Checks**:
+  - Patches the compatible `clashUI.asp` with optimistic concurrency detection and pre-save contract validation, blocking accidental saves (such as disabling DNS, switching to `fake-ip`, or changing `tproxy-port`) while a proxy SSID is bound.
+- **Installation / Uninstallation / Migration & Offline Tests**:
+  - Includes `--check` preflight validation, `SHA256SUMS` verification, automatic rollback on failure, and exact-fingerprint migration from supported 1.x setups;
+  - Ships an offline test suite covering shell/UI syntax, Clash UI guard edge cases, mocked firewall idempotency/recovery, probe retries, and isolated install/uninstall lifecycles.
+
+</details>
 
 ---
 
@@ -167,12 +185,12 @@ Fixtures cover shell/UI syntax, Clash UI configuration guard edge cases, mocked 
 
 ---
 
-## Known Scope & Limitations
+## Implementation & verification notes
 
-- **Hardware & Addon Coupling**: Tightly coupled to RT-BE86U (Merlin 3006 SDN NVRAM layout) and `clash_for_merlin` `storage-manager`'s menu mount and `/yml/json` API; future firmware or Clash addon updates that alter page allocation or UI layout should be re-verified.
-- **UI Guard Concurrency**: `clash-ui-guard.js` provides optimistic conflict detection in the browser UI; it cannot prevent concurrent direct API or SSH writes to YAML.
-- **Security Hygiene**: Always set an External Controller secret for Clash and review access scope on ports `7890` and `9090`.
-- **Verification Scope**: Core scripts, hotfixes, UI, Cron reconciliation, split routing, and active probes have been verified on RT-BE86U hardware; the combined fresh installer/uninstaller workflow was verified in isolated offline fixtures (back up your router CFG and JFFS partition before modifying a live router).
+- **Compatibility**: Integration follows the RT-BE86U's Merlin 3006 network layout and the compatible Clash addon's configuration API and menu registration. Recheck compatibility after firmware or Clash addon updates.
+- **Configuration ownership**: Clash manages the core, subscriptions, rules, and YAML. SSID for Clash manages the Wi-Fi binding and forwarding policy. Save checks apply to the compatible Clash web page; coordinate direct API or SSH edits separately.
+- **Access settings**: Set a Clash External Controller secret and configure access to ports `7890` and `9090` for your network.
+- **Validation**: Core scripts, the UI, periodic reconciliation, routing, and active probes have been exercised on RT-BE86U hardware. The combined fresh install/uninstall workflow has passed isolated offline tests. Back up router settings and JFFS before installation.
 
 ---
 
@@ -182,7 +200,7 @@ Fixtures cover shell/UI syntax, Clash UI configuration guard edge cases, mocked 
 ssid-for-clash/
 ├── README.md               # English documentation (primary)
 ├── README.zh-CN.md         # Simplified Chinese documentation
-├── install.sh              # Preflight checks, SHA-256 verification, atomic install & rollback
+├── install.sh              # Preflight checks, SHA-256 verification, install & rollback
 ├── uninstall.sh            # Safe uninstaller with snapshot archival
 ├── upgrade.sh              # Exact-fingerprint legacy 1.x upgrade & rollback
 ├── SHA256SUMS              # Package file integrity manifest

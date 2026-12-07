@@ -1,59 +1,38 @@
-# SSID for Clash (Asuswrt-Merlin Addon)
+# SSID for Clash
+
+**切换一个 Wi-Fi，就能用上 Clash。**
 
 [English](./README.md) | **简体中文**
 
-![SSID for Clash](./docs/assets/hero-banner.svg)
+SSID for Clash 让你指定的 Wi-Fi 用上路由器里的 Clash。手机、电脑、Apple TV 或游戏机连接后，就能按已有规则上网，无需逐台安装代理客户端或填写代理地址。需要代理的设备接入这个 Wi-Fi，其他设备继续使用日常网络；绑定、运行状态和健康检测，都可以在梅林后台统一管理。
 
-一个面向 **Asuswrt-Merlin 3006**（已实机验证：**ASUS RT-BE86U / 3006.102.9**）的原生 Web UI Addon，用于将路由器中的某一个独立 **SDN / VLAN Wi-Fi（SSID）** 安全绑定到已安装的 **Clash for Merlin（Mihomo 内核）**，实现 **Fail-Closed 透明代理（IPv4 TCP/UDP TProxy + DNS 接管）**，同时保持主 LAN 原生直连，并支持跨网段局域网互通与 Bonjour / AirPlay 发现。
+[快速开始](#快速开始) · [兼容要求](#环境要求与兼容性) · [下载 2.0](https://github.com/Terryyyds/ssid-for-clash/releases/tag/v2.0)
 
-> **设计定位**：本插件专注于“独立 Wi-Fi 到 Mihomo 的流量编排、安全边界与状态守护”，**不包含** Clash/Mihomo 内核、订阅或规则集，也**绝不自动改写你的 Mihomo YAML 或重启内核**。
+## 它解决什么问题？
 
----
+你想让家里的几台设备使用 Clash：电脑和手机容易配置，电视、游戏机或临时接入的设备却未必方便安装客户端。设备一多，逐台设置和维护代理也变得繁琐。
 
-## 为什么做这个 Addon？
+SSID for Clash 把这个选择变成了连接哪个 Wi-Fi。配置好一个专用网络，需要使用时，让设备连上它即可。
 
-在家庭或个人网络中，常见的透明代理方案通常面临两难：
-- **主网全局透明代理**：容易影响家人设备、智能家居、国内业务或对稳定性敏感的终端；
-- **终端各自运行代理客户端**：Apple TV、游戏机、访客手机或临时设备配置繁琐；
-- **手工写 `iptables` 脚本绑访客网**：防火墙重建易失效、Clash 异常时易发生 IPv4/IPv6 流量泄露、主网设备无法 AirPlay 互访，且在 Clash 页面误改配置就会静默断网。
+| 你的需求 | SSID for Clash 带来的体验 |
+| --- | --- |
+| 让电视、游戏机或临时设备使用 Clash | 连接专用 Wi-Fi，共享路由器上已有的 Clash 配置。 |
+| 统一管理多台手机和电脑 | 在 Clash 中集中管理节点与分流规则，接入设备共同使用。 |
+| 保留家人的日常上网习惯 | 其他设备继续连接主 Wi-Fi，沿用原有上网路径和 DNS。 |
+| 访问家中设备、使用投屏 | 保留两个网络之间的局域网访问，并通过 Bonjour 支持 AirPlay 等服务发现。 |
 
-**SSID for Clash 2.0** 的目标是提供一条干净、可观测、可回滚的中间路线：
-- **主 Wi-Fi 零侵入**：保持路由器原本的上网路径与 DNS 策略；
-- **代理 Wi-Fi 即连即用**：设备连接绑定的独立 SSID 即可享受基于 Mihomo 规则的分流透明代理；
-- **跨网段体验完整**：代理 Wi-Fi 与主 LAN 双向互通，自动配置 Avahi mDNS 反射，支持 AirPlay 投屏与局域网设备发现；
-- **工程化防呆与安全边界**：Fail-Closed 防泄露、Clash UI 写前配置保护、可视化健康体检、一键解绑与带回滚的安装/卸载器。
+## 你能获得什么？
 
----
+- **一个专门使用 Clash 的 Wi-Fi。** 在梅林后台选择已有的独立 SSID，即可完成绑定、切换和解绑。
+- **沿用现有分流规则。** 哪些连接直连、哪些走代理，继续由你在 Clash 中配置的规则决定。
+- **看得见的运行状态。** 基础绑定与健康检测分区展示，方便查看当前网络、内核、DNS 和代理组检测结果；主动检测首次失败后自动重试一次。
+- **自动维护转发规则。** 启动、防火墙事件与定时检查协同工作，在路由器重启或防火墙重建后恢复绑定所需规则。
+- **保存前检查关键配置。** 在兼容的 Clash 管理页面中，检查绑定 Wi-Fi 所需的 DNS 和代理设置。
+- **随时调整使用方式。** 后台可解除绑定，安装包提供卸载和受支持旧版的迁移工具。
 
-## 核心特性
+## 它如何融入你的网络？
 
-- **原生 SDN / VLAN 自动识别**：读取梅林 3006 的 `sdn_rl` / `vlan_rl` / `subnet_rl` / `apg*_ssid` 等 NVRAM 表并与内核接口/路由状态交叉验证，仅允许绑定启用中且与主 LAN 网段不重叠的独立 Wi-Fi。
-- **IPv4 全栈 TProxy + DNS 透明接管**：
-  - TCP/UDP 流量经 `xt_TPROXY`（`mark 0x40000000`、`table 154`、`priority 19`）转发至 Mihomo `17890`；
-  - TCP/UDP `53` 端口经 `DNAT` 转发至绑定网桥网关的 `1053`（Mihomo `redir-host` DNS）；
-  - 自动绕过本地地址、主 LAN 及 RFC 保留网段。
-- **默认 Fail-Closed 与 IPv6 阻断**：
-  - 先部署 `PW54_FWD` 丢弃规则再开启透明代理，Mihomo 停止或异常时代理 Wi-Fi 不会静默直出 WAN；
-  - 通过 `ip6tables`（`PW54_*`）阻断绑定网桥的 IPv6 流量，防止 IPv6 旁路泄露。
-- **主 LAN 双向互通 & Bonjour (mDNS) 转发**：
-  - 允许代理 Wi-Fi 与主 LAN 子网双向通信、路由器管理端口（`80,8443,9090`）及 mDNS（`224.0.0.251:5353`）访问；
-  - 自动托管 `/jffs/configs/avahi-daemon.conf.add` 开启 `enable-reflector=yes`，支持跨网段 AirPlay / Bonjour 服务发现（若检测到管理员自定义配置则拒绝覆盖）。
-- **原子化规则对账与自愈**：
-  - 独立管理 `PW54_*` 防火墙链（`PW54_IN`、`PW54_FWD`、`PW54_DNS`、`PW54_PRE`、`PW54_OUT`），采用规范化全链对比与 `iptables-restore --noflush` / `ip6tables-restore --noflush` 单表原子更新，遇到外部规则引用或策略路由冲突时拒绝修改；
-  - 集成 `services-start`、`firewall-start`、`service-event` 钩子与 60 秒 Cron（`ProxyWifiReconcile`），应对固件防火墙重建与网络重启。
-- **原生梅林 Web UI 与双层健康检测**：
-  - 在路由器后台提供 **SSID for Clash** 独立页面，支持选择 SSID 绑定/切换/解绑，并提供梅林网络设置、Clash、MetaCubeXD 快捷入口；
-  - 后台巡检持续校验 Mihomo 进程、`17890`/`1053` TCP/UDP 监听、`/yml/json` 配置契约与安全检查项（`7890` 监听范围、API 密钥）；
-  - 支持按需触发主动探测（DNS 端口/解析检测 + `MATCH` 代理组测速，首次失败自动重试一次）。
-- **Clash UI 配置守卫（不篡改 YAML）**：
-  - 向兼容的 `clashUI.asp` 注入写前校验与乐观冲突检测，当代理 Wi-Fi 处于绑定状态时，阻止在 Clash 界面中误保存不兼容的配置（如关闭 DNS、启用 `fake-ip`、修改 `tproxy-port` 等）。
-- **安全安装 / 卸载 / 迁移与离线测试**：
-  - 提供 `--check` 预检、`SHA256SUMS` 完整性校验与失败自动回滚；
-  - 附带离线自动化测试套件（Shell/UI 语法、Clash UI 守卫边界、防火墙 Mock、重试逻辑、安装卸载隔离回归测试）。
-
----
-
-## 工作原理概览
+主 Wi-Fi 保留日常上网方式，专用 Wi-Fi 按 Clash 规则分流。两个网络通过局域网互通与 Bonjour 服务发现，继续连接家中的设备。
 
 ![网络拓扑示意图](./docs/assets/network-topology-zh.svg)
 
@@ -61,8 +40,8 @@
 
 ## 环境要求与兼容性
 
-- **路由器与固件**：ASUS **RT-BE86U**，Asuswrt-Merlin 3006 系列（已实机验证基线：`3006.102.9`）。当前安装器显式校验 `productid == RT-BE86U`，**不是**任意梅林型号的通用安装器。
-- **前置插件**：已安装并正常运行兼容的 `clash_for_merlin` `storage-manager`（已验证内核：Mihomo `v1.19.33`，带定制 `/yml/json` API 及挂载菜单机制）。
+- **路由器与固件**：ASUS **RT-BE86U**，Asuswrt-Merlin 3006 系列（已验证基线：`3006.102.9`）。2.0 安装器支持该型号，并在安装前核对机型。
+- **Clash 环境**：已安装兼容的 **Clash for Merlin** `storage-manager`，并配置好可用的代理服务与分流规则。已验证内核为 Mihomo `v1.19.33`；插件通过 `/yml/json` API 和挂载的 `menuTree.js` 对接。
 - **梅林基础设置**：
   - 在「系统管理 → 系统」中开启 **JFFS 自定义脚本和配置**（`/jffs` 剩余空间 ≥ 1 MiB）；
   - 在「网络（SDN）」中创建一个独立的 Wi-Fi / VLAN，启用 DHCP，且子网不与主 LAN 重叠。
@@ -71,16 +50,22 @@
 
 ## 快速开始
 
-### 1. 安装 Addon
+### 1. 安装插件
 
 > 请通过**主 Wi-Fi 或有线主 LAN**登录路由器操作，并保持 SSH 会话可用。
 
-从 [GitHub Releases](https://github.com/Terryyyds/ssid-for-clash/releases) 页面下载 `ssid-for-clash-2.0.tar.gz`，上传至路由器并执行预检与安装：
+从 [GitHub Releases](https://github.com/Terryyyds/ssid-for-clash/releases/tag/v2.0) 下载 `ssid-for-clash-2.0.tar.gz`。以下示例使用路由器地址 `192.168.50.1`、用户 `admin` 和 SSH 端口 `2222`，请按实际设置替换。
+
+在电脑终端执行：
 
 ```sh
 scp -O -P 2222 ssid-for-clash-2.0.tar.gz admin@192.168.50.1:/tmp/
 ssh -p 2222 admin@192.168.50.1
+```
 
+登录路由器后执行：
+
+```sh
 cd /tmp
 tar -xzf ssid-for-clash-2.0.tar.gz
 cd ssid-for-clash-2.0
@@ -89,11 +74,11 @@ sh install.sh --check
 sh install.sh --install
 ```
 
-安装完成后刷新路由器后台，在工具/系统菜单中会出现 **SSID for Clash**。首次安装默认保持**未绑定**状态，不会自动接管任何网络。
+安装完成后刷新路由器后台，菜单中会出现 **SSID for Clash**。准备就绪后，再选择并绑定你的 Wi-Fi。
 
-### 2. 核对 Clash / Mihomo 配置契约
+### 2. 核对 Clash / Mihomo 设置
 
-在 Clash UI 中确认你的 Mihomo 配置满足以下最小契约并已成功启动（你的订阅、代理组与分流规则完全保留）：
+在 Clash UI Management 中确认正在运行的 Mihomo 配置包含以下设置。订阅、代理组和分流规则继续在 Clash 中管理：
 
 ```yaml
 mode: rule
@@ -106,13 +91,13 @@ dns:
   listen: <所选 SSID 网关>:1053   # 如 192.168.52.1:1053；跨网段切换可用通配监听并核查防火墙
 ```
 
-> **注意**：本版不兼容默认 `fake-ip` 模式（默认 Fake-IP 地址池 `198.18.0.0/15` 位于防火墙绕过网段中）。
+> **DNS 模式**：使用 `redir-host`。插件的本地地址绕过网段 `198.18.0.0/15` 覆盖了默认 Fake-IP 地址池。
 
-### 3. 绑定与验收
+### 3. 绑定 Wi-Fi，连接设备
 
 1. 打开路由器后台 **SSID for Clash** 页面，选择目标独立 SSID，点击 **应用绑定**；
 2. 点击 **完整健康检测**，确认 Mihomo 进程、TProxy TCP/UDP、DNS 1053、配置兼容性及主动检测通过；
-3. 使用终端连接该代理 Wi-Fi（关闭本机代理 App），验证国内直连、境外分流、主 LAN 原路直连，以及跨网段 AirPlay / Bonjour 发现。
+3. 将设备连接到这个 Wi-Fi，并在本次检查时关闭设备上的代理或 VPN。访问分别命中直连、代理规则的网站，在 MetaCubeXD 查看连接，再试用局域网访问或 AirPlay 发现。同时确认主 Wi-Fi 的日常上网正常。
 
 也可通过 SSH 查看运行状态：
 
@@ -140,7 +125,7 @@ sh uninstall.sh --uninstall
 
 ### 旧 1.x 原位迁移（可选）
 
-仅适用于与 `upgrade.sh` 内置指纹完全匹配的 1.x 实例：
+对于受支持的 1.x 安装，先通过 `upgrade.sh --check` 核对现有文件，再执行迁移：
 
 ```sh
 sh upgrade.sh --check
@@ -149,6 +134,39 @@ sh upgrade.sh --install
 ```
 
 如需回滚，请从普通 LAN 执行 `sh upgrade.sh --rollback`。
+
+---
+
+## 技术细节
+
+<details>
+<summary>展开流量处理、规则维护与检测说明</summary>
+
+- **原生 SDN / VLAN 自动识别**：读取梅林 3006 的 `sdn_rl` / `vlan_rl` / `subnet_rl` / `apg*_ssid` 等 NVRAM 表并与内核接口/路由状态交叉验证，仅允许绑定启用中且与主 LAN 网段不重叠的独立 Wi-Fi。
+- **IPv4 TCP/UDP TProxy + DNS 透明接管**：
+  - TCP/UDP 流量经 `xt_TPROXY`（`mark 0x40000000`、`table 154`、`priority 19`）转发至 Mihomo `17890`；
+  - TCP/UDP `53` 端口经 `DNAT` 转发至绑定网桥网关的 `1053`（Mihomo `redir-host` DNS）；
+  - 自动绕过本地地址、主 LAN 及 RFC 保留网段。
+- **默认 Fail-Closed 与 IPv6 阻断**：
+  - 先部署 `PW54_FWD` 丢弃规则再开启透明代理，Mihomo 停止或异常时代理 Wi-Fi 不会静默直出 WAN；
+  - 通过 `ip6tables`（`PW54_*`）阻断绑定网桥的 IPv6 流量，防止 IPv6 旁路泄露。
+- **主 LAN 双向互通 & Bonjour (mDNS) 转发**：
+  - 允许代理 Wi-Fi 与主 LAN 子网双向通信、路由器管理端口（`80,8443,9090`）及 mDNS（`224.0.0.251:5353`）访问；
+  - 自动托管 `/jffs/configs/avahi-daemon.conf.add` 开启 `enable-reflector=yes`，支持跨网段 AirPlay / Bonjour 服务发现（若检测到管理员自定义配置则拒绝覆盖）。
+- **规则核对与恢复**：
+  - 独立管理 `PW54_*` 防火墙链（`PW54_IN`、`PW54_FWD`、`PW54_DNS`、`PW54_PRE`、`PW54_OUT`），采用规范化全链对比与 `iptables-restore --noflush` / `ip6tables-restore --noflush` 单表原子更新，遇到外部规则引用或策略路由冲突时拒绝修改；
+  - 集成 `services-start`、`firewall-start`、`service-event` 钩子与 60 秒 Cron（`ProxyWifiReconcile`），应对固件防火墙重建与网络重启。
+- **原生梅林 Web UI 与双层健康检测**：
+  - 在路由器后台提供 **SSID for Clash** 独立页面，支持选择 SSID 绑定/切换/解绑，并提供梅林网络设置、Clash、MetaCubeXD 快捷入口；
+  - 后台巡检持续校验 Mihomo 进程、`17890`/`1053` TCP/UDP 监听、`/yml/json` 配置契约与安全检查项（`7890` 监听范围、API 密钥）；
+  - 支持按需触发主动探测（使用 `dig` 检测 DNS，或通过 API 检查内部解析，同时对 `MATCH` 代理组测速；首次失败自动重试一次）。
+- **Clash UI 保存前检查**：
+  - 向兼容的 `clashUI.asp` 注入写前校验与乐观冲突检测，当代理 Wi-Fi 处于绑定状态时，阻止在 Clash 界面中误保存不兼容的配置（如关闭 DNS、启用 `fake-ip`、修改 `tproxy-port` 等）。
+- **安装 / 卸载 / 迁移与离线测试**：
+  - 提供 `--check` 预检、`SHA256SUMS` 完整性校验与失败自动回滚；
+  - 附带离线自动化测试套件（Shell/UI 语法、Clash UI 守卫边界、防火墙 Mock、重试逻辑、安装卸载隔离回归测试）。
+
+</details>
 
 ---
 
@@ -166,12 +184,12 @@ python3 tests/test-install.py
 
 ---
 
-## 已知边界与注意事项
+## 实现与验证说明
 
-- **硬件与插件耦合**：当前版本围绕 RT-BE86U（Merlin 3006 SDN NVRAM 字段格式）及特定 `clash_for_merlin` `storage-manager` 的菜单挂载与 `/yml/json` API 构建；固件升级或其他插件改动页面分配后需重新验证。
-- **前端守卫的并发边界**：Clash UI 配置保护属于乐观冲突检测，可防止常规网页误操作，但无法拦截直接通过 SSH 或外部 API 并发写入 YAML。
-- **安全核查提示**：建议始终为 Clash External Controller 配置鉴权密钥，并按需检查 `7890` / `9090` 端口的访问范围。
-- **验证状态说明**：核心脚本、热修补丁、Web UI、Cron 巡检、分流规则及主动探测已在 RT-BE86U 实机验收；合并后的全新安装/卸载流程已在隔离环境中通过自动化测试，建议在变更前自行备份路由器 CFG 与 JFFS 分区。
+- **兼容性**：集成基于 RT-BE86U 的 Merlin 3006 网络结构，以及兼容 Clash 插件的配置 API 和菜单注册方式。升级固件或 Clash 插件后，请重新核对兼容性。
+- **配置管理**：Clash 负责内核、订阅、分流规则和 YAML；SSID for Clash 负责 Wi-Fi 绑定与转发策略。保存检查作用于兼容的 Clash 网页，通过 API 或 SSH 直接修改时需另行协调。
+- **访问设置**：为 Clash External Controller 设置鉴权密钥，并按网络需求配置 `7890` / `9090` 端口的访问范围。
+- **验证情况**：核心脚本、Web UI、定时巡检、分流和主动检测已在 RT-BE86U 实机运行验证；合并后的全新安装与卸载流程已通过隔离环境测试。安装前备份路由器配置与 JFFS。
 
 ---
 
@@ -181,7 +199,7 @@ python3 tests/test-install.py
 ssid-for-clash/
 ├── README.md               # 英文主说明文档
 ├── README.zh-CN.md         # 简体中文说明文档
-├── install.sh              # 预检、校验、原子安装与失败回滚
+├── install.sh              # 预检、校验、安装与失败回滚
 ├── uninstall.sh            # 安全卸载与快照保留
 ├── upgrade.sh              # 指定 1.x 指纹的原位迁移与回滚
 ├── SHA256SUMS              # 发行包文件完整性清单
