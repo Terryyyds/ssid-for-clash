@@ -53,7 +53,7 @@ for f in services-start firewall-start service-event; do
     awk '!/# ssid-for-clash-v2$/' "$scripts/$f" >"$meta/$f.uninstall-new"
 done
 cp -p "$menu" "$meta/menu.uninstall-orig"
-awk -v p="$page" 'index($0,"url: \"" p "\""){if($0 !~ /^[[:space:]]*\{url: "user[0-9]+[.]asp", tabName: "SSID for Clash"\},[[:space:]]*$/)exit 1; n++;next} {print} END{if(n!=1)exit 1}' "$menu" >"$meta/menu.uninstall-new" || fail 'Menu entry differs.'
+awk -v p="$page" 'index($0,"url: \"" p "\""){if($0 !~ /^[[:space:]]*\{url: "user[0-9]+[.]asp", tabName: "(Proxy Wi-Fi|SSID for Clash( [(]Merlin[)])?)"\},[[:space:]]*$/)exit 1; n++;next} {print} END{if(n!=1)exit 1}' "$menu" >"$meta/menu.uninstall-new" || fail 'Menu entry differs.'
 rollback_uninstall() {
     rc=$?; trap - EXIT
     if [ "$rc" -ne 0 ]; then

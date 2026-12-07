@@ -1,20 +1,22 @@
-# SSID for Clash
+# SSID for Clash (Merlin)
 
 **切换一个 Wi-Fi，就能用上 Clash。**
 
 [English](./README.md) | **简体中文**
 
-SSID for Clash 让你指定的 Wi-Fi 用上路由器里的 Clash。手机、电脑、Apple TV 或游戏机连接后，就能按已有规则上网，无需逐台安装代理客户端或填写代理地址。需要代理的设备接入这个 Wi-Fi，其他设备继续使用日常网络；绑定、运行状态和健康检测，都可以在梅林后台统一管理。
+![SSID for Clash (Merlin)](./docs/assets/hero-banner.png)
 
-[快速开始](#快速开始) · [兼容要求](#环境要求与兼容性) · [下载 2.0](https://github.com/Terryyyds/ssid-for-clash/releases/tag/v2.0)
+SSID for Clash (Merlin) 让你指定的 Wi-Fi 用上路由器里的 Clash。手机、电脑、Apple TV 或游戏机连接后，就能按已有规则上网，无需逐台安装代理客户端或填写代理地址。需要代理的设备接入这个 Wi-Fi，其他设备继续使用日常网络；绑定、运行状态和健康检测，都可以在梅林后台统一管理。
+
+[快速开始](#快速开始) · [兼容要求](#环境要求与兼容性) · [下载安装包](https://github.com/Terryyyds/ssid-for-clash/archive/refs/heads/main.tar.gz)
 
 ## 它解决什么问题？
 
 你想让家里的几台设备使用 Clash：电脑和手机容易配置，电视、游戏机或临时接入的设备却未必方便安装客户端。设备一多，逐台设置和维护代理也变得繁琐。
 
-SSID for Clash 把这个选择变成了连接哪个 Wi-Fi。配置好一个专用网络，需要使用时，让设备连上它即可。
+SSID for Clash (Merlin) 把这个选择变成了连接哪个 Wi-Fi。配置好一个专用网络，需要使用时，让设备连上它即可。
 
-| 你的需求 | SSID for Clash 带来的体验 |
+| 你的需求 | SSID for Clash (Merlin) 带来的体验 |
 | --- | --- |
 | 让电视、游戏机或临时设备使用 Clash | 连接专用 Wi-Fi，共享路由器上已有的 Clash 配置。 |
 | 统一管理多台手机和电脑 | 在 Clash 中集中管理节点与分流规则，接入设备共同使用。 |
@@ -40,11 +42,17 @@ SSID for Clash 把这个选择变成了连接哪个 Wi-Fi。配置好一个专�
 
 ## 环境要求与兼容性
 
-- **路由器与固件**：ASUS **RT-BE86U**，Asuswrt-Merlin 3006 系列（已验证基线：`3006.102.9`）。2.0 安装器支持该型号，并在安装前核对机型。
-- **Clash 环境**：已安装兼容的 **Clash for Merlin** `storage-manager`，并配置好可用的代理服务与分流规则。已验证内核为 Mihomo `v1.19.33`；插件通过 `/yml/json` API 和挂载的 `menuTree.js` 对接。
-- **梅林基础设置**：
-  - 在「系统管理 → 系统」中开启 **JFFS 自定义脚本和配置**（`/jffs` 剩余空间 ≥ 1 MiB）；
-  - 在「网络（SDN）」中创建一个独立的 Wi-Fi / VLAN，启用 DHCP，且子网不与主 LAN 重叠。
+适用于具备 **Merlin Addons 与 SDN/VLAN 独立网络功能的 Asuswrt-Merlin 及兼容固件环境**。安装器按固件能力、网络配置结构和 Clash 集成接口进行预检。
+
+| 项目 | 要求 |
+| --- | --- |
+| 固件能力 | 支持 Merlin Addons、JFFS 自定义脚本及 SDN / Guest Network Pro。 |
+| Wi-Fi 网络 | 一个有独立网段并启用 DHCP 的 SSID，在绑定前通过路由器的「网络 / SDN」设置创建。 |
+| Clash 环境 | 已安装兼容的 **Clash for Merlin** `storage-manager`，并配置好可用的代理服务与分流规则；插件通过其 `/yml/json` API 和网页菜单集成。 |
+| 系统组件 | 支持 IPv4 TCP/UDP TProxy、IPv6 防火墙控制，并具备 `install.sh --check` 所检查的命令行依赖。 |
+| 存储与设置 | `/jffs` 剩余空间至少 1 MiB，在「系统管理 → 系统」中开启 **JFFS 自定义脚本和配置**。 |
+
+**已实测组合：** ASUS RT-BE86U · Asuswrt-Merlin `3006.102.9` · Mihomo `v1.19.33`。其他具备上述能力的机型使用相同的安装预检；绑定时还会核对所选网络的实际网桥与路由状态。
 
 ---
 
@@ -54,12 +62,12 @@ SSID for Clash 把这个选择变成了连接哪个 Wi-Fi。配置好一个专�
 
 > 请通过**主 Wi-Fi 或有线主 LAN**登录路由器操作，并保持 SSH 会话可用。
 
-从 [GitHub Releases](https://github.com/Terryyyds/ssid-for-clash/releases/tag/v2.0) 下载 `ssid-for-clash-2.0.tar.gz`。以下示例使用路由器地址 `192.168.50.1`、用户 `admin` 和 SSH 端口 `2222`，请按实际设置替换。
+下载[当前安装包](https://github.com/Terryyyds/ssid-for-clash/archive/refs/heads/main.tar.gz)，将文件保存为 `ssid-for-clash-main.tar.gz`。以下示例使用路由器地址 `192.168.50.1`、用户 `admin` 和 SSH 端口 `2222`，请按实际设置替换。
 
 在电脑终端执行：
 
 ```sh
-scp -O -P 2222 ssid-for-clash-2.0.tar.gz admin@192.168.50.1:/tmp/
+scp -O -P 2222 ssid-for-clash-main.tar.gz admin@192.168.50.1:/tmp/
 ssh -p 2222 admin@192.168.50.1
 ```
 
@@ -67,14 +75,14 @@ ssh -p 2222 admin@192.168.50.1
 
 ```sh
 cd /tmp
-tar -xzf ssid-for-clash-2.0.tar.gz
-cd ssid-for-clash-2.0
+tar -xzf ssid-for-clash-main.tar.gz
+cd ssid-for-clash-main
 
 sh install.sh --check
 sh install.sh --install
 ```
 
-安装完成后刷新路由器后台，菜单中会出现 **SSID for Clash**。准备就绪后，再选择并绑定你的 Wi-Fi。
+安装完成后刷新路由器后台，菜单中会出现 **SSID for Clash (Merlin)**。准备就绪后，再选择并绑定你的 Wi-Fi。
 
 ### 2. 核对 Clash / Mihomo 设置
 
@@ -95,7 +103,7 @@ dns:
 
 ### 3. 绑定 Wi-Fi，连接设备
 
-1. 打开路由器后台 **SSID for Clash** 页面，选择目标独立 SSID，点击 **应用绑定**；
+1. 打开路由器后台 **SSID for Clash (Merlin)** 页面，选择目标独立 SSID，点击 **应用绑定**；
 2. 点击 **完整健康检测**，确认 Mihomo 进程、TProxy TCP/UDP、DNS 1053、配置兼容性及主动检测通过；
 3. 将设备连接到这个 Wi-Fi，并在本次检查时关闭设备上的代理或 VPN。访问分别命中直连、代理规则的网站，在 MetaCubeXD 查看连接，再试用局域网访问或 AirPlay 发现。同时确认主 Wi-Fi 的日常上网正常。
 
@@ -116,7 +124,7 @@ netstat -lnptu | grep -E ':1053|:17890|:7890|:9090'
 请先通过主 LAN 在 Web UI 中点击 **解除绑定**，确认规则清理后再执行：
 
 ```sh
-cd /tmp/ssid-for-clash-2.0
+cd /tmp/ssid-for-clash-main
 sh uninstall.sh --check
 sh uninstall.sh --uninstall
 ```
@@ -157,7 +165,7 @@ sh upgrade.sh --install
   - 独立管理 `PW54_*` 防火墙链（`PW54_IN`、`PW54_FWD`、`PW54_DNS`、`PW54_PRE`、`PW54_OUT`），采用规范化全链对比与 `iptables-restore --noflush` / `ip6tables-restore --noflush` 单表原子更新，遇到外部规则引用或策略路由冲突时拒绝修改；
   - 集成 `services-start`、`firewall-start`、`service-event` 钩子与 60 秒 Cron（`ProxyWifiReconcile`），应对固件防火墙重建与网络重启。
 - **原生梅林 Web UI 与双层健康检测**：
-  - 在路由器后台提供 **SSID for Clash** 独立页面，支持选择 SSID 绑定/切换/解绑，并提供梅林网络设置、Clash、MetaCubeXD 快捷入口；
+  - 在路由器后台提供 **SSID for Clash (Merlin)** 独立页面，支持选择 SSID 绑定/切换/解绑，并提供梅林网络设置、Clash、MetaCubeXD 快捷入口；
   - 后台巡检持续校验 Mihomo 进程、`17890`/`1053` TCP/UDP 监听、`/yml/json` 配置契约与安全检查项（`7890` 监听范围、API 密钥）；
   - 支持按需触发主动探测（使用 `dig` 检测 DNS，或通过 API 检查内部解析，同时对 `MATCH` 代理组测速；首次失败自动重试一次）。
 - **Clash UI 保存前检查**：
@@ -186,8 +194,8 @@ python3 tests/test-install.py
 
 ## 实现与验证说明
 
-- **兼容性**：集成基于 RT-BE86U 的 Merlin 3006 网络结构，以及兼容 Clash 插件的配置 API 和菜单注册方式。升级固件或 Clash 插件后，请重新核对兼容性。
-- **配置管理**：Clash 负责内核、订阅、分流规则和 YAML；SSID for Clash 负责 Wi-Fi 绑定与转发策略。保存检查作用于兼容的 Clash 网页，通过 API 或 SSH 直接修改时需另行协调。
+- **兼容性**：预检核对 Merlin Addons 与 SDN 能力、SDN/VLAN/子网字段结构，以及兼容 Clash 插件的配置 API 和菜单接口；绑定时再核对实际网桥与路由。升级固件或 Clash 插件后，请重新预检。
+- **配置管理**：Clash 负责内核、订阅、分流规则和 YAML；SSID for Clash (Merlin) 负责 Wi-Fi 绑定与转发策略。保存检查作用于兼容的 Clash 网页，通过 API 或 SSH 直接修改时需另行协调。
 - **访问设置**：为 Clash External Controller 设置鉴权密钥，并按网络需求配置 `7890` / `9090` 端口的访问范围。
 - **验证情况**：核心脚本、Web UI、定时巡检、分流和主动检测已在 RT-BE86U 实机运行验证；合并后的全新安装与卸载流程已通过隔离环境测试。安装前备份路由器配置与 JFFS。
 

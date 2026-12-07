@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SSID for Clash</title>
+<title>SSID for Clash (Merlin)</title>
 <link rel="stylesheet" href="/index_style.css">
 <link rel="stylesheet" href="/form_style.css">
 <script src="/jquery.js"></script>
@@ -33,7 +33,7 @@
 <td valign="top">
 <div id="tabMenu" class="submenuBlock"></div>
 <main id="proxy-shell">
-<h1>SSID for Clash</h1>
+<h1>SSID for Clash (Merlin)</h1>
 <p>将独立 Wi-Fi 绑定至 Clash，统一管理代理转发与运行状态。</p>
 <form id="binding-form" action="/start_apply.htm" method="post" target="proxy-apply">
 <input type="hidden" name="action_mode" value="apply">

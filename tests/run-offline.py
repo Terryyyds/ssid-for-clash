@@ -38,6 +38,39 @@ base={'tproxy-port':17890,'allow-lan':True,'bind-address':'0.0.0.0','mode':'rule
 for desc,cfg,valid in [('valid',base,True),('missing DNS',{**base,'dns':{'enable':False}},False),('wrong gateway',{**base,'dns':{**base['dns'],'listen':'127.0.0.1:1053'}},False),('wrong port',{**base,'tproxy-port':0},False),('fake IP',{**base,'dns':{**base['dns'],'enhanced-mode':'fake-ip'}},False)]:
     r=run(ash+['-c',f'. "{health}"; gateway=192.168.52.1; config_compatible'],input=json.dumps(cfg));assert (r.returncode==0)==valid,desc
 print('PASS listener matching and config contract fixtures')
+# Exercise the real menu registration function against temporary files only.
+# Existing installs may still have either historical display name.
+with tempfile.TemporaryDirectory() as td:
+    tmp=Path(td); addon=tmp/'addon'; state=tmp/'state'; web=tmp/'web'; clash=tmp/'clash'
+    for directory in (addon,state,web,clash): directory.mkdir()
+    (addon/'page-id').write_text('user7.asp\n'); (addon/'page.asp').write_text('fixture page\n')
+    menu=clash/'menuTree.js'
+    control=(P/'files/control.sh').read_text()
+    register=control.split('register_page() {',1)[1].split('\nclash_page_id() {',1)[0]
+    register='register_page() {'+register.replace('/tmp/clash_for_merlin-storage',str(clash))+'\nregister_page\n'
+    env={**os.environ,'base':str(addon),'state':str(state),'web':str(web),'menu':str(menu),'clash_menu':str(menu)}
+    anchor='{url: "Tools_OtherSettings.asp", tabName: "Other"},\n'
+    unrelated='{url: "user8.asp", tabName: "Unrelated addon"},\n'
+    current='{url: "user7.asp", tabName: "SSID for Clash (Merlin)"},\n'
+    for title in ('Proxy Wi-Fi','SSID for Clash','SSID for Clash (Merlin)'):
+        menu.write_text(anchor+'{url: "user7.asp", tabName: "'+title+'"},\n'+unrelated)
+        ok(run(ash+['-eu','-c',register],env=env)); assert menu.read_text()==anchor+current+unrelated,title
+        ok(run(ash+['-eu','-c',register],env=env)); assert menu.read_text()==anchor+current+unrelated,title
+    menu.write_text(anchor+unrelated)
+    ok(run(ash+['-eu','-c',register],env=env)); assert menu.read_text()==anchor+current+unrelated
+    for invalid in (anchor+current+current+unrelated,anchor+'{url: "user7.asp", tabName: "Foreign addon"},\n'+unrelated):
+        menu.write_text(invalid)
+        assert run(ash+['-eu','-c',register],env=env).returncode!=0
+        assert menu.read_text()==invalid
+    # Run the exact owned-entry filters used by uninstall and legacy rollback.
+    uninstall=(P/'uninstall.sh').read_text().split("awk -v p=\"$page\" '",1)[1].split("' \"$menu\"",1)[0]
+    rollback=(P/'upgrade.sh').read_text().split("awk -v p=\"$proxy_page\" '",1)[1].split("' \"$menu\"",1)[0]
+    for title in ('Proxy Wi-Fi','SSID for Clash','SSID for Clash (Merlin)'):
+        old='{url: "user7.asp", tabName: "'+title+'"},\n'
+        r=run(['awk','-v','p=user7.asp',uninstall],input=anchor+old+unrelated);ok(r);assert r.stdout==anchor+unrelated
+        r=run(['awk','-v','p=user7.asp',rollback],input=anchor+old+unrelated);ok(r)
+        assert r.stdout==anchor+'{url: "user7.asp", tabName: "Proxy Wi-Fi"},\n'+unrelated
+print('PASS menu rename: both legacy titles, fresh registration, idempotence, foreign/duplicate refusal, uninstall and rollback')
 if '--quick' in sys.argv:
     print('Quick offline fixtures passed (full firewall mock not run).')
     sys.exit(0)

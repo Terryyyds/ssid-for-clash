@@ -20,7 +20,16 @@ with tempfile.TemporaryDirectory() as td:
  for name in ['services-start','firewall-start','service-event']:(sc/name).write_text('#!/bin/sh\n# unrelated hook\nexit 0\n')
  code='''#!/bin/sh
 case "${0##*/}" in
-nvram) case "$2" in productid) echo RT-BE86U;; rc_support) echo am_addons;; jffs2_scripts) echo 1;; esac;;
+nvram)
+ [ "${MOCK_NVRAM_READ_FAIL-}" != "$2" ] || exit 1
+ case "$2" in
+ productid) printf '%s\\n' "${MOCK_PRODUCT_ID-RT-BE86U}";;
+ rc_support) printf '%s\\n' "${MOCK_RC_SUPPORT-am_addons mtlancfg}";;
+ jffs2_scripts) echo 1;;
+ sdn_rl) printf '%s\\n' "${MOCK_SDN_RL-}";;
+ vlan_rl) printf '%s\\n' "${MOCK_VLAN_RL-}";;
+ subnet_rl) printf '%s\\n' "${MOCK_SUBNET_RL-}";;
+ esac;;
 cru) case "$1" in l) cat "$MOCK_CRON" 2>/dev/null || :;; a) printf '%s #%s#\\n' "$3" "$2" >"$MOCK_CRON";; d) rm -f "$MOCK_CRON";; esac;;
 *) exit 0;;
 esac
@@ -32,15 +41,44 @@ esac
  manifest()
  def run(script,mode,ok=True):
   r=subprocess.run(['busybox','ash',str(pkg/script),mode],env=env,text=True,capture_output=True); assert (r.returncode==0)==ok,(r.stdout,r.stderr);print(r.stdout.strip() or r.stderr.strip());return r
+ # Capability checks accept a different model and empty (not-yet-configured) SDN tables.
+ def preflight(changes,ok=True,message=None):
+  previous=env.copy();env.update(changes)
+  try:
+   r=run('install.sh','--check',ok)
+   if message: assert message in r.stderr,(r.stdout,r.stderr)
+   assert not (jffs/'addons/proxy-wifi').exists()
+   assert menu.read_text()==menu_data and yaml.read_bytes()==orig_yaml
+  finally:
+   env.clear();env.update(previous)
+ preflight({'MOCK_PRODUCT_ID':'COMPATIBLE-TEST-MODEL'})
+ preflight({'MOCK_RC_SUPPORT':'mtlancfg'},False,'Merlin Addons API unavailable')
+ preflight({'MOCK_RC_SUPPORT':'am_addons'},False,'Guest Network Pro / SDN support')
+ tables={'MOCK_SDN_RL':'<0>DEFAULT>1>0>0>0>0<3>Proxy>1>2>1>2>0',
+         'MOCK_VLAN_RL':'<0>1<2>52',
+         'MOCK_SUBNET_RL':'<0>br0>192.168.50.1>255.255.255.0>1<1>br54>192.168.52.1>255.255.255.0>1'}
+ preflight({'MOCK_PRODUCT_ID':'COMPATIBLE-TEST-MODEL',**tables})
+ # Other SDN profiles may reference a VPN client index above 1.
+ # Only the selected binding must use vpnc_idx=0; installation preserves other profiles.
+ for vpnc in (2,3):
+  preflight({**tables,'MOCK_SDN_RL':tables['MOCK_SDN_RL']+f'<4>VPN>1>3>2>3>{vpnc}',
+             'MOCK_VLAN_RL':tables['MOCK_VLAN_RL']+'<3>53',
+             'MOCK_SUBNET_RL':tables['MOCK_SUBNET_RL']+'<2>br55>192.168.53.1>255.255.255.0>1'})
+ for key,bad,table in [('MOCK_SDN_RL','<3>Proxy>1>changed>1>2>0','sdn_rl'),
+                       ('MOCK_VLAN_RL','<2>changed','vlan_rl'),
+                       ('MOCK_SUBNET_RL','<1>changed>192.168.52.1>255.255.255.0>1','subnet_rl')]:
+  preflight({**tables,key:bad},False,'Unsupported SDN field layout: '+table)
+ preflight({'MOCK_NVRAM_READ_FAIL':'sdn_rl'},False,'Cannot read SDN table: sdn_rl')
+ print('PASS capability-based model-independent preflight, empty tables, valid SDN fields, unsupported features/layout/read refusal')
  # A bad UI version must not mutate filesystem.
  (cl/'clashUI.asp').write_text(ui+'x');(web/'user1.asp').write_text(ui+'x'); # tail changes allowed; prefix change is rejected
  (cl/'clashUI.asp').write_text('x'+ui);(web/'user1.asp').write_text('x'+ui)
  run('install.sh','--check',False); assert not (jffs/'addons/proxy-wifi').exists()
  (cl/'clashUI.asp').write_text(ui);(web/'user1.asp').write_text(ui)
  run('install.sh','--check'); assert not (jffs/'addons/proxy-wifi').exists()
- run('install.sh','--install'); addon=jffs/'addons/proxy-wifi';assert not (addon/'binding').exists();assert 'SSID for Clash' in menu.read_text();assert 'pw2BeforeSave' in (cl/'clashUI.asp').read_text();assert (cl/'clashUI.asp').read_text().endswith('// untouched tail\n');assert yaml.read_bytes()==orig_yaml
+ run('install.sh','--install'); addon=jffs/'addons/proxy-wifi';assert not (addon/'binding').exists();assert 'SSID for Clash (Merlin)' in menu.read_text();assert 'pw2BeforeSave' in (cl/'clashUI.asp').read_text();assert (cl/'clashUI.asp').read_text().endswith('// untouched tail\n');assert yaml.read_bytes()==orig_yaml
  assert all('# unrelated hook' in (sc/f).read_text() for f in ['services-start','firewall-start','service-event'])
- run('install.sh','--install'); assert menu.read_text().count('SSID for Clash')==1
+ run('install.sh','--install'); assert menu.read_text().count('SSID for Clash (Merlin)')==1
  # Uninstall refuses active binding, and retains unrelated hook edits.
  (addon/'binding').write_text('3:52:2:1\n');run('uninstall.sh','--check',False);(addon/'binding').unlink()
  with (sc/'services-start').open('a') as f:f.write('# added after install\n')

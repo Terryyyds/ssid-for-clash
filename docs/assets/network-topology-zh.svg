@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 680" width="1160" height="680" role="img" aria-labelledby="title desc">
-  <title id="title">SSID for Clash 2.0 网络拓扑示意图</title>
+  <title id="title">SSID for Clash (Merlin) 网络拓扑示意图</title>
   <desc id="desc">展示完全不受影响的主网（br0）、基于 Avahi mDNS 反射的跨网段互通，以及绑定独立 SSID（br54）上的 Fail-Closed IPv4 TProxy 透明代理与 DNS 劫持路径。</desc>
   <defs>
     <style>
@@ -42,9 +42,9 @@
   <rect x="1" y="1" width="1158" height="678" rx="16" fill="url(#bgGrad)" stroke="#334155" stroke-width="2"/>
 
   <!-- Header -->
-  <text x="36" y="45" class="sans title">SSID for Clash 2.0 — 网络拓扑与流量编排示意图</text>
+  <text x="36" y="45" class="sans title">SSID for Clash (Merlin) — 网络拓扑示意图</text>
   <rect x="836" y="24" width="288" height="28" rx="14" fill="#1E293B" stroke="#334155" stroke-width="1"/>
-  <text x="980" y="42" text-anchor="middle" class="mono badge">RT-BE86U · Merlin 3006 · Mihomo</text>
+  <text x="980" y="42" text-anchor="middle" class="mono badge">SDN / VLAN · Merlin · Mihomo</text>
 
   <!-- Section 1: Main LAN (Untouched) -->
   <rect x="36" y="72" width="1088" height="104" rx="12" fill="#0F1C2E" stroke="#1E3A5F" stroke-width="1.5"/>

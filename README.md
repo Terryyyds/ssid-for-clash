@@ -1,20 +1,22 @@
-# SSID for Clash
+# SSID for Clash (Merlin)
 
 **Switch Wi-Fi. Connect with Clash.**
 
 **English** | [简体中文](./README.zh-CN.md)
 
-SSID for Clash brings your router's Clash setup to a Wi-Fi network of your choice. Connect a phone, laptop, Apple TV, or game console, and its traffic follows your existing Clash rules—without installing a proxy client or entering proxy settings on each device. Keep the devices that need Clash on this dedicated Wi-Fi, while the rest of your household uses its everyday network. Manage the binding, view its status, and run health checks from the Merlin dashboard.
+![SSID for Clash (Merlin)](./docs/assets/hero-banner.png)
 
-[Quick start](#quick-start) · [Compatibility](#requirements--compatibility) · [Download 2.0](https://github.com/Terryyyds/ssid-for-clash/releases/tag/v2.0)
+SSID for Clash (Merlin) brings your router's Clash setup to a Wi-Fi network of your choice. Connect a phone, laptop, Apple TV, or game console, and its traffic follows your existing Clash rules—without installing a proxy client or entering proxy settings on each device. Keep the devices that need Clash on this dedicated Wi-Fi, while the rest of your household uses its everyday network. Manage the binding, view its status, and run health checks from the Merlin dashboard.
+
+[Quick start](#quick-start) · [Compatibility](#requirements--compatibility) · [Download](https://github.com/Terryyyds/ssid-for-clash/archive/refs/heads/main.tar.gz)
 
 ## Why use it?
 
 You want Clash on a few devices at home. Some are easy to configure; others, such as a TV or game console, make running a proxy client less practical. As more devices join, maintaining separate settings becomes a chore.
 
-SSID for Clash makes that choice part of joining Wi-Fi. Configure the dedicated network once, then connect the devices you want to use it.
+SSID for Clash (Merlin) makes that choice part of joining Wi-Fi. Configure the dedicated network once, then connect the devices you want to use it.
 
-| What you want | How SSID for Clash helps |
+| What you want | How SSID for Clash (Merlin) helps |
 | --- | --- |
 | Use Clash on a TV, console, or temporary device | Join the dedicated Wi-Fi and use the router's existing Clash setup. |
 | Manage several phones and computers | Keep proxy selection and routing rules together in Clash, with client devices sharing that setup. |
@@ -40,11 +42,17 @@ The main Wi-Fi keeps its usual internet path. Devices on the dedicated Wi-Fi fol
 
 ## Requirements & Compatibility
 
-- **Router & firmware**: ASUS **RT-BE86U** running Asuswrt-Merlin 3006 (verified baseline: `3006.102.9`). The 2.0 installer supports this model and checks it before installation.
-- **Clash setup**: A working compatible **Clash for Merlin** `storage-manager` installation, with your proxy service and rules already configured. The verified core is Mihomo `v1.19.33`; integration uses the addon's `/yml/json` API and mounted `menuTree.js`.
-- **Merlin Settings**:
-  - Enable **JFFS custom scripts and configs** under *Administration → System* (at least 1 MiB free space on `/jffs`);
-  - Create an isolated Wi-Fi / SDN network under *Network (SDN)* with DHCP enabled and a subnet that does not overlap your main LAN.
+Designed for **Asuswrt-Merlin and compatible firmware environments** with Merlin Addons and SDN/VLAN networking. The installer checks the firmware's capabilities, network configuration structure, and Clash integration.
+
+| Component | Requirement |
+| --- | --- |
+| Firmware | Merlin Addons support, JFFS custom scripts, and SDN / Guest Network Pro capability. |
+| Wi-Fi network | An independent SSID with its own subnet and DHCP. Create it in the router's Network / SDN settings before binding. |
+| Clash | A working compatible **Clash for Merlin** `storage-manager` installation, with proxy service and routing rules configured. Integration uses its `/yml/json` API and web menu. |
+| Router tools | IPv4 TCP/UDP TProxy, IPv6 firewall controls, and the command-line dependencies checked by `install.sh --check`. |
+| Storage | At least 1 MiB free on `/jffs`; enable **JFFS custom scripts and configs** in *Administration → System*. |
+
+**Tested setup:** ASUS RT-BE86U · Asuswrt-Merlin `3006.102.9` · Mihomo `v1.19.33`. Other models with the required capabilities use the same preflight checks; the selected network is also validated against live bridge and routing state when bound.
 
 ---
 
@@ -54,12 +62,12 @@ The main Wi-Fi keeps its usual internet path. Devices on the dedicated Wi-Fi fol
 
 > Operate from **Main Wi-Fi or wired Main LAN** and keep an SSH session open.
 
-Download `ssid-for-clash-2.0.tar.gz` from [GitHub Releases](https://github.com/Terryyyds/ssid-for-clash/releases/tag/v2.0). The example below uses router address `192.168.50.1`, user `admin`, and SSH port `2222`; substitute your own settings.
+Download the [current installation package](https://github.com/Terryyyds/ssid-for-clash/archive/refs/heads/main.tar.gz) and save it as `ssid-for-clash-main.tar.gz`. The example below uses router address `192.168.50.1`, user `admin`, and SSH port `2222`; substitute your own settings.
 
 Run on your computer:
 
 ```sh
-scp -O -P 2222 ssid-for-clash-2.0.tar.gz admin@192.168.50.1:/tmp/
+scp -O -P 2222 ssid-for-clash-main.tar.gz admin@192.168.50.1:/tmp/
 ssh -p 2222 admin@192.168.50.1
 ```
 
@@ -67,14 +75,14 @@ Then run on the router:
 
 ```sh
 cd /tmp
-tar -xzf ssid-for-clash-2.0.tar.gz
-cd ssid-for-clash-2.0
+tar -xzf ssid-for-clash-main.tar.gz
+cd ssid-for-clash-main
 
 sh install.sh --check
 sh install.sh --install
 ```
 
-Refresh the Merlin dashboard after installation; **SSID for Clash** will appear in the menu. Select and bind your Wi-Fi when you are ready.
+Refresh the Merlin dashboard after installation; **SSID for Clash (Merlin)** will appear in the menu. Select and bind your Wi-Fi when you are ready.
 
 ### 2. Check the Clash / Mihomo settings
 
@@ -95,7 +103,7 @@ dns:
 
 ### 3. Bind your Wi-Fi and try it
 
-1. Open **SSID for Clash** in the Merlin Web UI, select your isolated SSID, and click **应用绑定** (Apply Binding).
+1. Open **SSID for Clash (Merlin)** in the Merlin Web UI, select your isolated SSID, and click **应用绑定** (Apply Binding).
 2. Click **完整健康检测** (Full Health Check) and confirm Mihomo process, TProxy TCP/UDP, DNS 1053, config compatibility, and active probes pass.
 3. Connect a device to the bound Wi-Fi and turn off its on-device proxy or VPN for this check. Open sites covered by your `DIRECT` and proxy rules, inspect the connections in MetaCubeXD, and try local access or AirPlay discovery. Check normal internet access on the main Wi-Fi as well.
 
@@ -116,7 +124,7 @@ netstat -lnptu | grep -E ':1053|:17890|:7890|:9090'
 First unbind in the Web UI from Main LAN so the SSID cleanly reverts to Merlin's native policy, then run:
 
 ```sh
-cd /tmp/ssid-for-clash-2.0
+cd /tmp/ssid-for-clash-main
 sh uninstall.sh --check
 sh uninstall.sh --uninstall
 ```
@@ -158,7 +166,7 @@ To roll back from ordinary LAN: `sh upgrade.sh --rollback`.
   - Refuses writes on foreign chain references or policy routing collisions;
   - Integrates `services-start`, `firewall-start`, `service-event` hooks and a 60-second Cron reconciler (`ProxyWifiReconcile`) to survive firewall rebuilds and network restarts.
 - **Native Merlin Web UI & Two-Tier Health Diagnostics**:
-  - Registers a native **SSID for Clash** page in the Merlin UI for binding, switching, unbinding, and quick links to Merlin SDN settings, Clash, and MetaCubeXD;
+  - Registers a native **SSID for Clash (Merlin)** page in the Merlin UI for binding, switching, unbinding, and quick links to Merlin SDN settings, Clash, and MetaCubeXD;
   - Background reconciliation checks Mihomo process status, `17890`/`1053` TCP/UDP sockets, `/yml/json` config contract compatibility, and security hygiene (`7890` mixed-port scope, API secret status);
   - Supports on-demand active probing (DNS resolution test via `dig` or API fallback + `MATCH` proxy-group latency check, each retrying once on initial failure).
 - **Clash UI Save Checks**:
@@ -187,8 +195,8 @@ Fixtures cover shell/UI syntax, Clash UI configuration guard edge cases, mocked 
 
 ## Implementation & verification notes
 
-- **Compatibility**: Integration follows the RT-BE86U's Merlin 3006 network layout and the compatible Clash addon's configuration API and menu registration. Recheck compatibility after firmware or Clash addon updates.
-- **Configuration ownership**: Clash manages the core, subscriptions, rules, and YAML. SSID for Clash manages the Wi-Fi binding and forwarding policy. Save checks apply to the compatible Clash web page; coordinate direct API or SSH edits separately.
+- **Compatibility**: Preflight checks Merlin Addons and SDN capabilities, the expected SDN/VLAN/subnet field layout, and the compatible Clash configuration API and menu integration. Binding also checks the selected network against live interfaces and routes. Recheck after firmware or Clash addon updates.
+- **Configuration ownership**: Clash manages the core, subscriptions, rules, and YAML. SSID for Clash (Merlin) manages the Wi-Fi binding and forwarding policy. Save checks apply to the compatible Clash web page; coordinate direct API or SSH edits separately.
 - **Access settings**: Set a Clash External Controller secret and configure access to ports `7890` and `9090` for your network.
 - **Validation**: Core scripts, the UI, periodic reconciliation, routing, and active probes have been exercised on RT-BE86U hardware. The combined fresh install/uninstall workflow has passed isolated offline tests. Back up router settings and JFFS before installation.
 

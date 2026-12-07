@@ -1,5 +1,5 @@
 #!/bin/sh
-# Proxy Wi-Fi 2.0: compare complete owned chains (ordered rules), not samples.
+# SSID for Clash (Merlin) 2.0: compare complete owned chains (ordered rules), not samples.
 # Called under control.sh flock. Table updates are individually atomic, not a cross-table transaction.
 set -eu
 

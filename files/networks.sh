@@ -1,4 +1,4 @@
-# Network discovery follows the field order used by BE86U firmware 3006.
+# Network discovery uses the Merlin SDN field layout checked during installation.
 profile_rows() {
     nvram get sdn_rl | tr '<' '\n'
 }

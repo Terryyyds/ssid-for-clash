@@ -1,5 +1,5 @@
 #!/bin/sh
-# SSID for Clash 2.0, legacy 1.x version-matched upgrade. No restart or YAML writes.
+# SSID for Clash (Merlin) 2.0, legacy 1.x version-matched upgrade. No restart or YAML writes.
 set -eu
 umask 077
 here=$(CDPATH= cd -P -- "$(dirname -- "$0")" && pwd -P)
@@ -97,7 +97,7 @@ restore_originals() {
     menu=/www/require/modules/menuTree.js
     owned_menu=$clstate/menuTree.js
     if [ "$menu" -ef "$owned_menu" ] && [ -n "${proxy_page:-}" ]; then
-        awk -v p="$proxy_page" '{if(index($0,"url: \"" p "\"") && index($0,"tabName: \"SSID for Clash\"")) sub(/tabName: "SSID for Clash"/,"tabName: \"Proxy Wi-Fi\""); print}' "$menu" >"$backup/menu.rollback" || return 1
+        awk -v p="$proxy_page" '{if(index($0,"url: \"" p "\"")) sub(/tabName: "SSID for Clash( [(]Merlin[)])?"/,"tabName: \"Proxy Wi-Fi\""); print}' "$menu" >"$backup/menu.rollback" || return 1
         if ! cmp -s "$backup/menu.rollback" "$menu"; then cat "$backup/menu.rollback" >"$owned_menu" || return 1; fi
     fi
     printf '%s\n' rolled-back >"$backup/state"
@@ -114,7 +114,7 @@ patch_clash() {
            apply_count++; next
        }
        /^                    await fetchClashConfig\(\);$/ {
-           print; print "                    if (configLoaded) showStatus(\047配置已提交；API 可用，但未验证新进程。请检查 Proxy Wi-Fi 状态。\047);"
+           print; print "                    if (configLoaded) showStatus(\047配置已提交；API 可用，但未验证新进程。请检查 SSID for Clash (Merlin) 状态。\047);"
            restart_count++; next
        }
        {print}

@@ -32,8 +32,8 @@ register_page() {
     fi
     [ "$menu" -ef "$clash_menu" ] || return 0
     if [ "$(grep -Fc "url: \"$page\"" "$menu" || :)" = 1 ] &&
-       grep -Fq "url: \"$page\", tabName: \"SSID for Clash\"" "$menu"; then return 0; fi
-    # Replace the old title in place; register only when the entry is absent.
+       grep -Fq "url: \"$page\", tabName: \"SSID for Clash (Merlin)\"" "$menu"; then return 0; fi
+    # Migrate either legacy title in place; register only when the entry is absent.
     # Share the existing Clash manager lock while editing its mounted menu.
     (
         lockdir=/tmp/clash_for_merlin-storage/control.lock
@@ -48,14 +48,14 @@ register_page() {
             index($0, "url: \"Tools_OtherSettings.asp\", tabName:") { anchor=NR; anchors++ }
             END {
                 if(n>1 || (n==0 && anchors!=1)) exit 1
-                if(n==1 && lines[hit] !~ /^[[:space:]]*\{url: "user[0-9]+[.]asp", tabName: "(Proxy Wi-Fi|SSID for Clash)"\},[[:space:]]*$/) exit 1
+                if(n==1 && lines[hit] !~ /^[[:space:]]*\{url: "user[0-9]+[.]asp", tabName: "(Proxy Wi-Fi|SSID for Clash( [(]Merlin[)])?)"\},[[:space:]]*$/) exit 1
                 for(i=1;i<=NR;i++) {
-                    if(i==hit) sub(/tabName: "Proxy Wi-Fi"/, "tabName: \"SSID for Clash\"", lines[i])
+                    if(i==hit) sub(/tabName: "(Proxy Wi-Fi|SSID for Clash( [(]Merlin[)])?)"/, "tabName: \"SSID for Clash (Merlin)\"", lines[i])
                     print lines[i]
-                    if(n==0 && i==anchor) print "{url: \"" page "\", tabName: \"SSID for Clash\"},"
+                    if(n==0 && i==anchor) print "{url: \"" page "\", tabName: \"SSID for Clash (Merlin)\"},"
                 }
             }' "$menu" >"$state/menu.new" || exit 1
-        grep -Fq "url: \"$page\", tabName: \"SSID for Clash\"" "$state/menu.new" || exit 1
+        grep -Fq "url: \"$page\", tabName: \"SSID for Clash (Merlin)\"" "$state/menu.new" || exit 1
         [ "$menu" -ef "$clash_menu" ] || exit 1
         if ! cmp -s "$state/menu.new" "$menu"; then
             cat "$state/menu.new" >"$clash_menu" || exit 1
@@ -239,7 +239,7 @@ rollback_binding() {
     fi
 }
 
-register_page || logger -t proxy-wifi 'Proxy Wi-Fi page registration will retry on the next refresh'
+register_page || logger -t proxy-wifi 'SSID for Clash (Merlin) page registration will retry on the next refresh'
 selected=$(current_binding)
 requested=
 request_id=

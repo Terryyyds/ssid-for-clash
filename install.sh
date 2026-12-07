@@ -1,5 +1,5 @@
 #!/bin/sh
-# SSID for Clash 2.0: fresh installation or exact-version verification.
+# SSID for Clash (Merlin) 2.0: fresh installation or exact-version verification.
 set -eu
 umask 077
 here=$(CDPATH= cd -P -- "$(dirname -- "$0")" && pwd -P)
@@ -43,11 +43,42 @@ clash_paths() {
     regular "$served" && cmp -s "$served" "$clash/clashUI.asp" || fail 'Clash web UI not ready or differs from persistent source.'
     [ "$menu" -ef "$clash_menu" ] || fail 'Clash-owned menu mount not ready.'
 }
+sdn_layout() {
+    local table records
+    # Empty tables are valid before an independent SSID has been created.
+    # For populated tables, validate the fields consumed by networks.sh.
+    for table in sdn_rl vlan_rl subnet_rl; do
+        records=$(nvram get "$table") || fail "Cannot read SDN table: $table"
+        printf '%s\n' "$records" | tr '<' '\n' | awk -F'>' -v table="$table" '
+            function uint(v) {return v ~ /^[0-9]+$/}
+            function bit(v) {return v ~ /^[01]$/}
+            function ip(v,a,n,i) {
+                n=split(v,a,/[.]/); if(n!=4) return 0
+                for(i=1;i<=n;i++) if(!uint(a[i]) || a[i]>255) return 0
+                return 1
+            }
+            /^[[:space:]]*$/ {next}
+            table=="sdn_rl" {
+                if(NF<7 || !uint($1) || $2=="" || !bit($3) || !uint($4) || !uint($5) || !uint($6) || !uint($7)) bad=1
+                next
+            }
+            table=="vlan_rl" {
+                if(NF<2 || !uint($1) || !uint($2)) bad=1
+                next
+            }
+            table=="subnet_rl" {
+                if(NF<5 || !uint($1) || $2!~/^br[0-9]+$/ || !ip($3) || !ip($4) || !bit($5)) bad=1
+            }
+            END {exit bad}
+        ' || fail "Unsupported SDN field layout: $table"
+    done
+}
 prerequisites() {
-    for cmd in awk sed grep jq netstat ip iptables ip6tables iptables-save ip6tables-save iptables-restore ip6tables-restore flock curl cmp cru nvram brctl modprobe service logger pidof; do type "$cmd" >/dev/null 2>&1 || fail "Missing dependency: $cmd"; done
+    for cmd in awk sed grep tr jq netstat ip iptables ip6tables iptables-save ip6tables-save iptables-restore ip6tables-restore flock curl cmp cru nvram brctl modprobe service logger pidof; do type "$cmd" >/dev/null 2>&1 || fail "Missing dependency: $cmd"; done
     type sha256sum >/dev/null 2>&1 || type openssl >/dev/null 2>&1 || fail 'No SHA-256 utility.'
-    [ "$(nvram get productid)" = RT-BE86U ] || fail 'This release is qualified only for RT-BE86U.'
     nvram get rc_support | grep -qw am_addons || fail 'Merlin Addons API unavailable.'
+    nvram get rc_support | grep -qw mtlancfg || fail 'Guest Network Pro / SDN support (mtlancfg) required.'
+    sdn_layout
     [ "$(nvram get jffs2_scripts)" = 1 ] || fail 'Enable JFFS custom scripts in Merlin first.'
     clash_paths
     [ -r /usr/sbin/helper.sh ] || fail 'Merlin helper missing.'
@@ -118,7 +149,7 @@ patch_clash() {
     awk -v guard="$here/files/clash-ui-guard.js" '
         /^        async function applySettings\(\) \{/ {while((getline line < guard)>0) print line; close(guard); a++}
         /^                await saveClashConfig\(nextConfig, nextSettings\);$/ {print "                const freshSettings = await pw2BeforeSave(nextConfig, nextSettings);"; print "                await saveClashConfig(nextConfig, freshSettings);"; b++; next}
-        /^                    await fetchClashConfig\(\);$/ {print; print "                    if (configLoaded) showStatus(\047配置已提交；API 可用，但未验证新进程。请检查 Proxy Wi-Fi 状态。\047);"; c++; next}
+        /^                    await fetchClashConfig\(\);$/ {print; print "                    if (configLoaded) showStatus(\047配置已提交；API 可用，但未验证新进程。请检查 SSID for Clash (Merlin) 状态。\047);"; c++; next}
         {print} END{if(a!=1||b!=1||c!=1)exit 1}
     ' "$clash/clashUI.asp" >"$meta/clashUI.new"
 }
@@ -152,7 +183,7 @@ case "$mode" in --check|--install) ;; *) fail 'Usage: sh install.sh --check | --
 verify_payload
 prerequisites
 if current_exact; then
-    printf '%s\n' 'SSID for Clash 2.0 payload already installed. No changes made.'
+    printf '%s\n' 'SSID for Clash (Merlin) 2.0 payload already installed. No changes made.'
     exit 0
 fi
 check_fresh
@@ -185,7 +216,7 @@ replace_file "$meta/clashUI.new" "$clash/clashUI.asp" 600
 replace_file "$meta/clashUI.new" "$served" 644
 replace_file "$addon/page.asp" "$web/$page" 644
 # Register menu while owning the Clash lock, before exposing hooks.
-awk -v p="$page" '{print} index($0,"url: \"Tools_OtherSettings.asp\", tabName:"){print "{url: \"" p "\", tabName: \"SSID for Clash\"},";n++} END{if(n!=1)exit 1}' "$menu" >"$meta/menu.new" || fail 'Menu anchor mismatch.'
+awk -v p="$page" '{print} index($0,"url: \"Tools_OtherSettings.asp\", tabName:"){print "{url: \"" p "\", tabName: \"SSID for Clash (Merlin)\"},";n++} END{if(n!=1)exit 1}' "$menu" >"$meta/menu.new" || fail 'Menu anchor mismatch.'
 [ "$menu" -ef "$clash_menu" ] || fail 'Menu mount changed.'
 cat "$meta/menu.new" >"$clash_menu"
 # Initial unbound state prevents Clash guard from blocking initial configuration.
@@ -196,4 +227,4 @@ for f in $hooks; do install_hook "$f"; done
 cru a "$job" '* * * * * /jffs/scripts/proxy-wifi >/dev/null 2>&1'
 printf '%s\n' fresh-2.0 >"$meta/state"
 trap 'unlock_all' EXIT
-printf '%s\n' 'Installed SSID for Clash 2.0 (unbound). No YAML changes or Mihomo restart.'
+printf '%s\n' 'Installed SSID for Clash (Merlin) 2.0 (unbound). No YAML changes or Mihomo restart.'
