@@ -1,8 +1,8 @@
-# SSID for Clash 2.0
+# SSID for Clash (Asuswrt-Merlin Addon)
 
 [English](./README.md) | **简体中文**
 
-![SSID for Clash 2.0](./docs/assets/hero-banner.svg)
+![SSID for Clash](./docs/assets/hero-banner.svg)
 
 一个面向 **Asuswrt-Merlin 3006**（已实机验证：**ASUS RT-BE86U / 3006.102.9**）的原生 Web UI Addon，用于将路由器中的某一个独立 **SDN / VLAN Wi-Fi（SSID）** 安全绑定到已安装的 **Clash for Merlin（Mihomo 内核）**，实现 **Fail-Closed 透明代理（IPv4 TCP/UDP TProxy + DNS 接管）**，同时保持主 LAN 原生直连，并支持跨网段局域网互通与 Bonjour / AirPlay 发现。
 
