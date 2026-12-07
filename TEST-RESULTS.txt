@@ -1,0 +1,20 @@
+SSID for Clash 2.0 offline validation
+Actual hardware: prior component deployment/Hotfixes/UI, Cron, split routing and successful probes reported by user. New installer/uninstaller not run on router.
+PASS shell syntax
+PASS UI syntax; configuration guard: valid, disabled DNS, wrong TProxy, loopback DNS, fake-IP, stale status, wildcard, unbound, equality
+PASS listener matching and config contract fixtures
+PASS mocked firewall: install, idempotency, canonical output, TCP DNS rule recovery, duplicate jump recovery, foreign reference and routing collision refusal, unrelated rule preserved
+All offline fixtures passed. No actual firewall or router was accessed.
+PASS strict-mode integration, independent DNS/ proxy retry, first-success exit, two-attempt cap, no active probes on reconcile (mock API)
+ERROR: Unsupported Clash UI prefix; do not patch unknown UI.
+Preflight passed: fresh install, page user2.asp. No changes made.
+Installed SSID for Clash 2.0 (unbound). No YAML changes or Mihomo restart.
+SSID for Clash 2.0 payload already installed. No changes made.
+ERROR: Unbind from ordinary LAN using the UI first (the SSID may resume direct internet access).
+Uninstall preflight passed. No changes made.
+Uninstalled. Backup retained at /tmp/tmpmzmlb1el/jffs/addons/proxy-wifi.removed-1796598754-7324; Mihomo YAML unchanged.
+Preflight passed: fresh install, page user2.asp. No changes made.
+Installed SSID for Clash 2.0 (unbound). No YAML changes or Mihomo restart.
+Uninstalled. Backup retained at /tmp/tmpmzmlb1el/jffs/addons/proxy-wifi.removed-1796598755-7718; Mihomo YAML unchanged.
+
+PASS isolated fresh check/install/idempotence/uninstall/reinstall/failed-install rollback, binding refusal, hook preservation, no YAML writes
