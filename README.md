@@ -1,8 +1,8 @@
-# SSID for Clash 2.0
+# SSID for Clash (Asuswrt-Merlin Addon)
 
 **English** | [简体中文](./README.zh-CN.md)
 
-![SSID for Clash 2.0](./docs/assets/hero-banner.svg)
+![SSID for Clash](./docs/assets/hero-banner.svg)
 
 A native Web UI Addon for **Asuswrt-Merlin 3006** (hardware-verified baseline: **ASUS RT-BE86U / 3006.102.9**) that binds an isolated **SDN / VLAN Wi-Fi (SSID)** to an existing **Clash for Merlin (Mihomo core)** installation for **Fail-Closed transparent proxying (IPv4 TCP/UDP TProxy + DNS interception)**—while keeping your main LAN completely untouched and preserving cross-subnet LAN interop and Bonjour / AirPlay discovery.
 
