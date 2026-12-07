@@ -94,7 +94,7 @@ Router-level transparent proxying usually forces an awkward trade-off:
 
 > Operate from **Main Wi-Fi or wired Main LAN** and keep an SSH session open.
 
-Upload the release tarball and run preflight + installation:
+Download `ssid-for-clash-2.0.tar.gz` from the [GitHub Releases](https://github.com/Terryyyds/ssid-for-clash/releases) page, upload it to the router, and run preflight + installation:
 
 ```sh
 scp -O -P 2222 ssid-for-clash-2.0.tar.gz admin@192.168.50.1:/tmp/

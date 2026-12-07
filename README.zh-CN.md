@@ -93,7 +93,7 @@
 
 > 请通过**主 Wi-Fi 或有线主 LAN**登录路由器操作，并保持 SSH 会话可用。
 
-上传发行包并执行预检与安装：
+从 [GitHub Releases](https://github.com/Terryyyds/ssid-for-clash/releases) 页面下载 `ssid-for-clash-2.0.tar.gz`，上传至路由器并执行预检与安装：
 
 ```sh
 scp -O -P 2222 ssid-for-clash-2.0.tar.gz admin@192.168.50.1:/tmp/
