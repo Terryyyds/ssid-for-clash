@@ -1,0 +1,173 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 680" width="1160" height="680" role="img" aria-labelledby="title desc">
+  <title id="title">SSID for Clash 2.0 网络拓扑示意图</title>
+  <desc id="desc">展示完全不受影响的主网（br0）、基于 Avahi mDNS 反射的跨网段互通，以及绑定独立 SSID（br54）上的 Fail-Closed IPv4 TProxy 透明代理与 DNS 劫持路径。</desc>
+  <defs>
+    <style>
+      .sans { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+      .title { font-size: 19px; font-weight: 700; fill: #F8FAFC; }
+      .badge { font-size: 12px; font-weight: 600; fill: #94A3B8; }
+      .sec-label { font-size: 11px; font-weight: 700; letter-spacing: 0.8px; }
+      .node-title { font-size: 14px; font-weight: 700; fill: #F1F5F9; }
+      .node-sub { font-size: 12px; font-weight: 500; fill: #CBD5E1; }
+      .node-mono { font-size: 11.5px; font-weight: 500; fill: #94A3B8; }
+      .edge-label { font-size: 11px; font-weight: 600; }
+      .pill-text { font-size: 12px; font-weight: 600; fill: #CBD5E1; }
+    </style>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0B1220"/>
+      <stop offset="100%" stop-color="#111B2E"/>
+    </linearGradient>
+    <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,1 L9,5 L0,9 z" fill="#38BDF8"/>
+    </marker>
+    <marker id="arrowAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,1 L9,5 L0,9 z" fill="#F59E0B"/>
+    </marker>
+    <marker id="arrowEmerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,1 L9,5 L0,9 z" fill="#10B981"/>
+    </marker>
+    <marker id="arrowRose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,1 L9,5 L0,9 z" fill="#F43F5E"/>
+    </marker>
+    <marker id="arrowTealStart" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M10,1 L1,5 L10,9 z" fill="#2DD4BF"/>
+    </marker>
+    <marker id="arrowTealEnd" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,1 L9,5 L0,9 z" fill="#2DD4BF"/>
+    </marker>
+  </defs>
+
+  <!-- Outer Frame -->
+  <rect x="1" y="1" width="1158" height="678" rx="16" fill="url(#bgGrad)" stroke="#334155" stroke-width="2"/>
+
+  <!-- Header -->
+  <text x="36" y="45" class="sans title">SSID for Clash 2.0 — 网络拓扑与流量编排示意图</text>
+  <rect x="836" y="24" width="288" height="28" rx="14" fill="#1E293B" stroke="#334155" stroke-width="1"/>
+  <text x="980" y="42" text-anchor="middle" class="mono badge">RT-BE86U · Merlin 3006 · Mihomo</text>
+
+  <!-- Section 1: Main LAN (Untouched) -->
+  <rect x="36" y="72" width="1088" height="104" rx="12" fill="#0F1C2E" stroke="#1E3A5F" stroke-width="1.5"/>
+  <text x="56" y="96" class="sans sec-label" fill="#38BDF8">主网络 · 100% 原生直连无侵入</text>
+
+  <rect x="56" y="108" width="290" height="52" rx="8" fill="#152842" stroke="#38BDF8" stroke-width="1.2"/>
+  <text x="201" y="131" text-anchor="middle" class="sans node-title">主 Wi-Fi / 有线 LAN (br0)</text>
+  <text x="201" y="149" text-anchor="middle" class="sans node-sub" fill="#7DD3FC">路由器主局域网子网</text>
+
+  <line x1="346" y1="134" x2="418" y2="134" stroke="#38BDF8" stroke-width="2" marker-end="url(#arrowBlue)"/>
+
+  <rect x="422" y="108" width="280" height="52" rx="8" fill="#152842" stroke="#38BDF8" stroke-width="1.2"/>
+  <text x="562" y="131" text-anchor="middle" class="sans node-title">梅林原生路由与防火墙</text>
+  <text x="562" y="149" text-anchor="middle" class="sans node-sub">完全保持原有策略与转发规则</text>
+
+  <line x1="702" y1="134" x2="774" y2="134" stroke="#38BDF8" stroke-width="2" marker-end="url(#arrowBlue)"/>
+
+  <rect x="778" y="108" width="326" height="52" rx="8" fill="#152842" stroke="#38BDF8" stroke-width="1.2"/>
+  <text x="941" y="131" text-anchor="middle" class="sans node-title">WAN 直出与原有 DNS 路径</text>
+  <text x="941" y="149" text-anchor="middle" class="sans node-sub">不干扰家人设备、IoT 与国内日常访问</text>
+
+  <!-- Cross-Subnet Bridge -->
+  <line x1="176" y1="178" x2="176" y2="232" stroke="#2DD4BF" stroke-width="2" stroke-dasharray="5,4" marker-start="url(#arrowTealStart)" marker-end="url(#arrowTealEnd)"/>
+  <rect x="202" y="188" width="710" height="32" rx="16" fill="#0B292E" stroke="#14B8A6" stroke-width="1.2"/>
+  <text x="557" y="208" text-anchor="middle" class="sans edge-label" fill="#5EEAD4">主 LAN ↔ 代理 LAN 双向互通 (PW54_FWD ACCEPT)  ·  Avahi mDNS 反射 (UDP 5353 · AirPlay / Bonjour)</text>
+
+  <!-- Section 2: Isolated Proxy SSID & Netfilter Orchestration -->
+  <rect x="36" y="234" width="1088" height="376" rx="12" fill="#0F172A" stroke="#334155" stroke-width="1.5"/>
+  <text x="56" y="258" class="sans sec-label" fill="#10B981">独立代理网络 · FAIL-CLOSED 透明代理编排</text>
+
+  <!-- Left Source Card: Bound Proxy SSID -->
+  <rect x="56" y="276" width="236" height="314" rx="10" fill="#0D2620" stroke="#10B981" stroke-width="1.5"/>
+  <rect x="76" y="294" width="112" height="22" rx="11" fill="#064E3B" stroke="#10B981" stroke-width="1"/>
+  <text x="132" y="309" text-anchor="middle" class="mono edge-label" fill="#6EE7B7">SDN / VLAN 52</text>
+  <text x="76" y="344" class="sans node-title" style="font-size:16px;">已绑定代理 SSID</text>
+  <text x="76" y="366" class="sans node-sub">连接该 Wi-Fi 的独立终端</text>
+
+  <line x1="76" y1="384" x2="272" y2="384" stroke="#1E4D40" stroke-width="1"/>
+  <text x="76" y="410" class="mono node-sub">网桥: br54</text>
+  <text x="76" y="432" class="mono node-sub">子网: 192.168.52.0/24</text>
+  <text x="76" y="454" class="mono node-sub">网关: 192.168.52.1</text>
+  <text x="76" y="476" class="mono node-sub">IPv6: 强制阻断</text>
+
+  <rect x="76" y="502" width="196" height="68" rx="8" fill="#0A1E1A" stroke="#1E4D40" stroke-width="1"/>
+  <text x="174" y="524" text-anchor="middle" class="sans edge-label" fill="#A7F3D0">客户端无需安装代理软件</text>
+  <text x="174" y="544" text-anchor="middle" class="sans node-mono">连上 Wi-Fi 即享透明分流</text>
+  <text x="174" y="560" text-anchor="middle" class="sans node-mono">放行管理端口: 80, 8443, 9090</text>
+
+  <!-- Track 1: DNS Interception -->
+  <line x1="292" y1="306" x2="366" y2="306" stroke="#F59E0B" stroke-width="2" marker-end="url(#arrowAmber)"/>
+  <text x="329" y="298" text-anchor="middle" class="mono edge-label" fill="#FCD34D">DNS :53</text>
+
+  <rect x="370" y="276" width="266" height="60" rx="8" fill="#1F1A12" stroke="#F59E0B" stroke-width="1.2"/>
+  <text x="503" y="300" text-anchor="middle" class="mono node-title" fill="#FDE68A">iptables nat / PW54_DNS</text>
+  <text x="503" y="320" text-anchor="middle" class="mono node-sub">TCP/UDP 53 DNAT → &lt;网关&gt;:1053</text>
+
+  <line x1="636" y1="306" x2="674" y2="306" stroke="#F59E0B" stroke-width="2" marker-end="url(#arrowAmber)"/>
+
+  <rect x="678" y="276" width="426" height="60" rx="8" fill="#1F1A12" stroke="#F59E0B" stroke-width="1.2"/>
+  <text x="891" y="300" text-anchor="middle" class="sans node-title" fill="#FDE68A">Mihomo DNS (&lt;网关&gt;:1053 · redir-host)</text>
+  <text x="891" y="320" text-anchor="middle" class="sans node-sub">国内外分流解析（按契约不启用 Fake-IP）</text>
+
+  <!-- Track 2: IPv4 TProxy -->
+  <line x1="292" y1="394" x2="366" y2="394" stroke="#10B981" stroke-width="2" marker-end="url(#arrowEmerald)"/>
+  <text x="329" y="384" text-anchor="middle" class="mono edge-label" fill="#6EE7B7">TCP/UDP</text>
+
+  <rect x="370" y="354" width="266" height="80" rx="8" fill="#0F241E" stroke="#10B981" stroke-width="1.2"/>
+  <text x="503" y="378" text-anchor="middle" class="mono node-title" fill="#A7F3D0">iptables mangle / PW54_PRE</text>
+  <text x="503" y="398" text-anchor="middle" class="mono node-sub">TPROXY :17890 · mark 0x40000000</text>
+  <text x="503" y="418" text-anchor="middle" class="sans node-mono">自动绕过主 LAN 与保留网段</text>
+
+  <line x1="636" y1="394" x2="674" y2="394" stroke="#10B981" stroke-width="2" marker-end="url(#arrowEmerald)"/>
+
+  <rect x="678" y="354" width="184" height="80" rx="8" fill="#0F241E" stroke="#10B981" stroke-width="1.2"/>
+  <text x="770" y="378" text-anchor="middle" class="sans node-title" fill="#A7F3D0">策略路由</text>
+  <text x="770" y="398" text-anchor="middle" class="mono node-sub">ip rule pref 19</text>
+  <text x="770" y="418" text-anchor="middle" class="mono node-mono">table 154 → local lo</text>
+
+  <line x1="862" y1="394" x2="896" y2="394" stroke="#10B981" stroke-width="2" marker-end="url(#arrowEmerald)"/>
+
+  <rect x="900" y="354" width="204" height="80" rx="8" fill="#0F241E" stroke="#10B981" stroke-width="1.5"/>
+  <text x="1002" y="378" text-anchor="middle" class="sans node-title" fill="#A7F3D0">Mihomo (:17890)</text>
+  <text x="1002" y="398" text-anchor="middle" class="mono node-sub">mode: rule</text>
+  <text x="1002" y="418" text-anchor="middle" class="sans node-mono">按现有规则走代理或 DIRECT</text>
+
+  <!-- Track 3: Fail-Closed -->
+  <line x1="292" y1="482" x2="366" y2="482" stroke="#F43F5E" stroke-width="2" marker-end="url(#arrowRose)"/>
+  <text x="329" y="472" text-anchor="middle" class="sans edge-label" fill="#FDA4AF">直出外网</text>
+
+  <rect x="370" y="452" width="266" height="60" rx="8" fill="#231219" stroke="#F43F5E" stroke-width="1.2"/>
+  <text x="503" y="476" text-anchor="middle" class="mono node-title" fill="#FECDD3">iptables filter / PW54_FWD</text>
+  <text x="503" y="496" text-anchor="middle" class="sans node-sub">未被 TProxy 接管的 WAN 转发</text>
+
+  <line x1="636" y1="482" x2="674" y2="482" stroke="#F43F5E" stroke-width="2" marker-end="url(#arrowRose)"/>
+
+  <rect x="678" y="452" width="426" height="60" rx="8" fill="#231219" stroke="#F43F5E" stroke-width="1.2"/>
+  <text x="891" y="476" text-anchor="middle" class="sans node-title" fill="#FECDD3">DROP（Fail-Closed 保护）</text>
+  <text x="891" y="496" text-anchor="middle" class="sans node-sub">Mihomo 停止或异常时绝不静默直出 WAN</text>
+
+  <!-- Track 4: IPv6 Block -->
+  <line x1="292" y1="560" x2="366" y2="560" stroke="#F43F5E" stroke-width="2" marker-end="url(#arrowRose)"/>
+  <text x="329" y="550" text-anchor="middle" class="mono edge-label" fill="#FDA4AF">全部 IPv6</text>
+
+  <rect x="370" y="530" width="266" height="60" rx="8" fill="#231219" stroke="#F43F5E" stroke-width="1.2"/>
+  <text x="503" y="554" text-anchor="middle" class="mono node-title" fill="#FECDD3">ip6tables / PW54_*</text>
+  <text x="503" y="574" text-anchor="middle" class="mono node-sub">INPUT · FORWARD · OUTPUT (br54)</text>
+
+  <line x1="636" y1="560" x2="674" y2="560" stroke="#F43F5E" stroke-width="2" marker-end="url(#arrowRose)"/>
+
+  <rect x="678" y="530" width="426" height="60" rx="8" fill="#231219" stroke="#F43F5E" stroke-width="1.2"/>
+  <text x="891" y="554" text-anchor="middle" class="sans node-title" fill="#FECDD3">DROP（IPv6 防泄露）</text>
+  <text x="891" y="574" text-anchor="middle" class="sans node-sub">彻底阻断代理网桥上的 IPv6 旁路直连</text>
+
+  <!-- Bottom Guardrails Bar -->
+  <rect x="36" y="626" width="256" height="34" rx="8" fill="#1E293B" stroke="#334155" stroke-width="1"/>
+  <text x="164" y="647" text-anchor="middle" class="sans pill-text">零篡改 Mihomo YAML</text>
+
+  <rect x="313" y="626" width="256" height="34" rx="8" fill="#1E293B" stroke="#334155" stroke-width="1"/>
+  <text x="441" y="647" text-anchor="middle" class="sans pill-text">Clash UI 写前配置保护</text>
+
+  <rect x="590" y="626" width="256" height="34" rx="8" fill="#1E293B" stroke="#334155" stroke-width="1"/>
+  <text x="718" y="647" text-anchor="middle" class="sans pill-text">60s Cron 与钩子自愈</text>
+
+  <rect x="867" y="626" width="257" height="34" rx="8" fill="#1E293B" stroke="#334155" stroke-width="1"/>
+  <text x="995" y="647" text-anchor="middle" class="sans pill-text">全链规范化原子对账</text>
+</svg>

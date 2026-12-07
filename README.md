@@ -2,6 +2,8 @@
 
 **English** | [简体中文](./README.zh-CN.md)
 
+![SSID for Clash 2.0](./docs/assets/hero-banner.svg)
+
 A native Web UI Addon for **Asuswrt-Merlin 3006** (hardware-verified baseline: **ASUS RT-BE86U / 3006.102.9**) that binds an isolated **SDN / VLAN Wi-Fi (SSID)** to an existing **Clash for Merlin (Mihomo core)** installation for **Fail-Closed transparent proxying (IPv4 TCP/UDP TProxy + DNS interception)**—while keeping your main LAN completely untouched and preserving cross-subnet LAN interop and Bonjour / AirPlay discovery.
 
 > **Scope & Design Contract**: This addon focuses solely on traffic orchestration, safety boundaries, and lifecycle supervision between an isolated Wi-Fi network and Mihomo. It **does not** bundle Clash/Mihomo binaries, subscriptions, or rule sets, and **never writes to your Mihomo YAML or restarts the core automatically**.
@@ -54,27 +56,7 @@ Router-level transparent proxying usually forces an awkward trade-off:
 
 ## Architecture Overview
 
-```text
-[Client on Bound Isolated SSID (e.g., VLAN 52 / br54 / 192.168.52.0/24)]
-        │
-        ├──► IPv6 Traffic ───────────────────────► ip6tables (PW54_*) DROP (leak prevention)
-        │
-        ├──► Main LAN / mDNS (5353) ─────────────► Allowed interop + Avahi Reflector (AirPlay/Bonjour)
-        │
-        ├──► DNS Queries (TCP/UDP 53) ───────────► iptables nat (PW54_DNS) DNAT ──► <gateway>:1053 (Mihomo redir-host)
-        │
-        ├──► Internet Traffic (IPv4 TCP/UDP) ────► iptables mangle (PW54_PRE) TPROXY (mark 0x40000000)
-        │                                              │
-        │                                              ▼
-        │                                      ip rule pref 19 -> table 154 (local 0.0.0.0/0 dev lo)
-        │                                              │
-        │                                              ▼
-        │                                      Mihomo :17890 (routes via your existing Rules: Proxy / DIRECT)
-        │
-        └──► Unintercepted WAN Forward ──────────► iptables filter (PW54_FWD) DROP (Fail-Closed)
-
-[Main Wi-Fi / Wired LAN (br0)] ──────────────────► Completely untouched; original routing & DNS path
-```
+![Network Topology](./docs/assets/network-topology.svg)
 
 ---
 

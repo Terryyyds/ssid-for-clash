@@ -2,6 +2,8 @@
 
 [English](./README.md) | **简体中文**
 
+![SSID for Clash 2.0](./docs/assets/hero-banner.svg)
+
 一个面向 **Asuswrt-Merlin 3006**（已实机验证：**ASUS RT-BE86U / 3006.102.9**）的原生 Web UI Addon，用于将路由器中的某一个独立 **SDN / VLAN Wi-Fi（SSID）** 安全绑定到已安装的 **Clash for Merlin（Mihomo 内核）**，实现 **Fail-Closed 透明代理（IPv4 TCP/UDP TProxy + DNS 接管）**，同时保持主 LAN 原生直连，并支持跨网段局域网互通与 Bonjour / AirPlay 发现。
 
 > **设计定位**：本插件专注于“独立 Wi-Fi 到 Mihomo 的流量编排、安全边界与状态守护”，**不包含** Clash/Mihomo 内核、订阅或规则集，也**绝不自动改写你的 Mihomo YAML 或重启内核**。
@@ -53,27 +55,7 @@
 
 ## 工作原理概览
 
-```text
-[客户端连接绑定的独立 SSID (如 VLAN 52 / br54 / 192.168.52.0/24)]
-        │
-        ├──► IPv6 流量 ──────────────────────────► ip6tables (PW54_*) DROP（防泄露）
-        │
-        ├──► 访问主 LAN / mDNS (5353) ───────────► 放行互通 + Avahi Reflector（AirPlay/Bonjour）
-        │
-        ├──► DNS 请求 (TCP/UDP 53) ──────────────► iptables nat (PW54_DNS) DNAT ──► <网关>:1053 (Mihomo redir-host)
-        │
-        ├──► 外网流量 (IPv4 TCP/UDP) ────────────► iptables mangle (PW54_PRE) TPROXY (mark 0x40000000)
-        │                                              │
-        │                                              ▼
-        │                                      ip rule pref 19 -> table 154 (local 0.0.0.0/0 dev lo)
-        │                                              │
-        │                                              ▼
-        │                                      Mihomo :17890 (按你的现有 Rules 走代理或 DIRECT)
-        │
-        └──► 未被接管的直出外网流量 ─────────────► iptables filter (PW54_FWD) DROP（Fail-Closed）
-
-[主 Wi-Fi / 有线 LAN (br0)] ─────────────────────► 完全不受影响，保持原有路由与 DNS 策略
-```
+![网络拓扑示意图](./docs/assets/network-topology-zh.svg)
 
 ---
 

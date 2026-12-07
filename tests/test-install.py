@@ -4,7 +4,7 @@ import tempfile, pathlib, shutil, subprocess, os, re, hashlib
 P=pathlib.Path(__file__).resolve().parents[1]
 H=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
 with tempfile.TemporaryDirectory() as td:
- root=pathlib.Path(td); pkg=root/'package'; shutil.copytree(P,pkg,ignore=shutil.ignore_patterns('.git','.gitignore','.DS_Store','__pycache__')); mock=root/'bin';mock.mkdir()
+ root=pathlib.Path(td); pkg=root/'package'; shutil.copytree(P,pkg,ignore=shutil.ignore_patterns('.git','.gitignore','.DS_Store','__pycache__','docs')); mock=root/'bin';mock.mkdir()
  # Substitute absolute router paths in a test copy only.
  mapping={x:str(root)+x for x in ['/jffs','/www','/tmp/proxy-wifi','/tmp/clash_for_merlin-storage','/usr/sbin/helper.sh']}
  def rewrite(s):
