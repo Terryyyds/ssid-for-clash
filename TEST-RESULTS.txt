@@ -1,5 +1,5 @@
-SSID for Clash (Merlin) 2.0 — offline validation
-BusyBox 1.35.0 ash; isolated fixtures
+SSID for Clash (Merlin) v2.0.1 — offline validation
+BusyBox 1.35.0 ash (upstream build), jq, Node.js and Python 3. Isolated fixtures.
 
 $ python3 tests/run-offline.py
 PASS shell syntax
@@ -13,6 +13,7 @@ $ python3 tests/test-retry.py
 PASS strict-mode integration, independent DNS/ proxy retry, first-success exit, two-attempt cap, no active probes on reconcile (mock API)
 
 $ python3 tests/test-install.py
+ERROR: Package integrity: docs/assets/network-topology.svg
 Preflight passed: fresh install, page user2.asp. No changes made.
 ERROR: Merlin Addons API unavailable.
 ERROR: Guest Network Pro / SDN support (mtlancfg) required.
@@ -26,13 +27,20 @@ ERROR: Cannot read SDN table: sdn_rl
 PASS capability-based model-independent preflight, empty tables, valid SDN fields, unsupported features/layout/read refusal
 ERROR: Unsupported Clash UI prefix; do not patch unknown UI.
 Preflight passed: fresh install, page user2.asp. No changes made.
-Installed SSID for Clash (Merlin) 2.0 (unbound). No YAML changes or Mihomo restart.
-SSID for Clash (Merlin) 2.0 payload already installed. No changes made.
+Installed SSID for Clash (Merlin) 2.0.1 (unbound). No YAML changes or Mihomo restart.
+SSID for Clash (Merlin) 2.0.1 payload already installed. No changes made.
 ERROR: Unbind from ordinary LAN using the UI first (the SSID may resume direct internet access).
 Uninstall preflight passed. No changes made.
-Uninstalled. Backup retained at /tmp/tmpl_nm_lxw/jffs/addons/proxy-wifi.removed-1796652424-2878; Mihomo YAML unchanged.
+Uninstalled. Backup retained at <fixture>/jffs/addons/proxy-wifi.removed-<timestamp>-<pid>; Mihomo YAML unchanged.
 Preflight passed: fresh install, page user2.asp. No changes made.
-Installed SSID for Clash (Merlin) 2.0 (unbound). No YAML changes or Mihomo restart.
-Uninstalled. Backup retained at /tmp/tmpl_nm_lxw/jffs/addons/proxy-wifi.removed-1796652424-3304; Mihomo YAML unchanged.
+Installed SSID for Clash (Merlin) 2.0.1 (unbound). No YAML changes or Mihomo restart.
+Uninstalled. Backup retained at <fixture>/jffs/addons/proxy-wifi.removed-<timestamp>-<pid>; Mihomo YAML unchanged.
 
 PASS isolated fresh check/install/idempotence/uninstall/reinstall/failed-install rollback, binding refusal, hook preservation, no YAML writes
+
+$ Isolated v2.0 to v2.0.1 reinstall fixture
+ERROR: Existing addon differs; use the legacy upgrade path or retain current version.
+Preflight passed: fresh install, page user2.asp. No changes made.
+Installed SSID for Clash (Merlin) 2.0.1 (unbound). No YAML changes or Mihomo restart.
+Uninstalled. Backup retained at <fixture>/jffs/addons/proxy-wifi.removed-<timestamp>-<pid>; Mihomo YAML unchanged.
+PASS published v2.0 refuses direct overwrite and can be removed with its own uninstaller before installing v2.0.1

@@ -8,7 +8,7 @@
 
 SSID for Clash (Merlin) brings your router's Clash setup to a Wi-Fi network of your choice. Connect a phone, laptop, Apple TV, or game console, and its traffic follows your existing Clash rules—without installing a proxy client or entering proxy settings on each device. Keep the devices that need Clash on this dedicated Wi-Fi, while the rest of your household uses its everyday network. Manage the binding, view its status, and run health checks from the Merlin dashboard.
 
-[Quick start](#quick-start) · [Compatibility](#requirements--compatibility) · [Download](https://github.com/Terryyyds/ssid-for-clash/archive/refs/heads/main.tar.gz)
+[Quick start](#quick-start) · [Compatibility](#requirements--compatibility) · [Latest Release](https://github.com/Terryyyds/ssid-for-clash/releases/latest)
 
 ## Why use it?
 
@@ -62,12 +62,12 @@ Designed for **Asuswrt-Merlin and compatible firmware environments** with Merlin
 
 > Operate from **Main Wi-Fi or wired Main LAN** and keep an SSH session open.
 
-Download the [current installation package](https://github.com/Terryyyds/ssid-for-clash/archive/refs/heads/main.tar.gz) and save it as `ssid-for-clash-main.tar.gz`. The example below uses router address `192.168.50.1`, user `admin`, and SSH port `2222`; substitute your own settings.
+In the [Latest Release](https://github.com/Terryyyds/ssid-for-clash/releases/latest) Assets, download the `ssid-for-clash-<version>.tar.gz` installation package and save it as `ssid-for-clash-install.tar.gz`. The example below uses router address `192.168.50.1`, user `admin`, and SSH port `2222`; substitute your own settings.
 
 Run on your computer:
 
 ```sh
-scp -O -P 2222 ssid-for-clash-main.tar.gz admin@192.168.50.1:/tmp/
+scp -O -P 2222 ssid-for-clash-install.tar.gz admin@192.168.50.1:/tmp/
 ssh -p 2222 admin@192.168.50.1
 ```
 
@@ -75,8 +75,9 @@ Then run on the router:
 
 ```sh
 cd /tmp
-tar -xzf ssid-for-clash-main.tar.gz
-cd ssid-for-clash-main
+mkdir ssid-for-clash-install &&
+  tar -xzf ssid-for-clash-install.tar.gz -C ssid-for-clash-install --strip-components=1 &&
+  cd ssid-for-clash-install || exit 1
 
 sh install.sh --check
 sh install.sh --install
@@ -117,19 +118,23 @@ netstat -lnptu | grep -E ':1053|:17890|:7890|:9090'
 
 ---
 
-## Uninstall & Legacy 1.x Migration
+## Uninstall, Reinstall & Legacy 1.x Migration
 
-### Uninstall (Fresh 2.0 Installations)
+### Uninstall (Fresh Installations)
 
 First unbind in the Web UI from Main LAN so the SSID cleanly reverts to Merlin's native policy, then run:
 
 ```sh
-cd /tmp/ssid-for-clash-main
+cd /tmp/ssid-for-clash-install
 sh uninstall.sh --check
 sh uninstall.sh --uninstall
 ```
 
 The uninstaller verifies no active binding or residual `PW54_*` rules exist, restores the backed-up `clashUI.asp`, removes only addon-registered hooks/menu/cron entries, and archives `/jffs/addons/proxy-wifi` to `/jffs/addons/proxy-wifi.removed-<timestamp>-<pid>` without modifying Mihomo YAML or other addons.
+
+### Reinstall over a previous fresh 2.x installation
+
+From Main LAN, record the current SSID binding and back up your router settings and JFFS. Unbind the SSID in the Web UI, then run `sh uninstall.sh --check` and `sh uninstall.sh --uninstall` from the currently installed version’s package. Extract the new package into a clean directory, follow Quick Start, and bind the SSID again. An unbound SSID can resume Merlin’s native forwarding during the change. The 1.x migration script is only for the supported 1.x fingerprints.
 
 ### In-Place Upgrade from Legacy 1.x (Optional)
 

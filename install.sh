@@ -1,5 +1,5 @@
 #!/bin/sh
-# SSID for Clash (Merlin) 2.0: fresh installation or exact-version verification.
+# SSID for Clash (Merlin) 2.0.1: fresh installation or exact-version verification.
 set -eu
 umask 077
 here=$(CDPATH= cd -P -- "$(dirname -- "$0")" && pwd -P)
@@ -27,7 +27,7 @@ replace_file() {
 }
 verify_payload() {
     while read -r digest file; do
-        case "$file" in files/*|install.sh|uninstall.sh|upgrade.sh|README.md|README.zh-CN.md|TEST-RESULTS.txt|tests/*) ;; *) fail 'Invalid package manifest.' ;; esac
+        case "$file" in files/*|install.sh|uninstall.sh|upgrade.sh|README.md|README.zh-CN.md|TEST-RESULTS.txt|tests/*|docs/assets/hero-banner.png|docs/assets/network-topology.svg|docs/assets/network-topology-zh.svg) ;; *) fail 'Invalid package manifest.' ;; esac
         regular "$here/$file" && [ "$(hash "$here/$file")" = "$digest" ] || fail "Package integrity: $file"
     done <"$here/SHA256SUMS"
     for f in $files wrapper.sh hook.sh; do
@@ -183,7 +183,7 @@ case "$mode" in --check|--install) ;; *) fail 'Usage: sh install.sh --check | --
 verify_payload
 prerequisites
 if current_exact; then
-    printf '%s\n' 'SSID for Clash (Merlin) 2.0 payload already installed. No changes made.'
+    printf '%s\n' 'SSID for Clash (Merlin) 2.0.1 payload already installed. No changes made.'
     exit 0
 fi
 check_fresh
@@ -227,4 +227,4 @@ for f in $hooks; do install_hook "$f"; done
 cru a "$job" '* * * * * /jffs/scripts/proxy-wifi >/dev/null 2>&1'
 printf '%s\n' fresh-2.0 >"$meta/state"
 trap 'unlock_all' EXIT
-printf '%s\n' 'Installed SSID for Clash (Merlin) 2.0 (unbound). No YAML changes or Mihomo restart.'
+printf '%s\n' 'Installed SSID for Clash (Merlin) 2.0.1 (unbound). No YAML changes or Mihomo restart.'

@@ -8,7 +8,7 @@
 
 SSID for Clash (Merlin) 让你指定的 Wi-Fi 用上路由器里的 Clash。手机、电脑、Apple TV 或游戏机连接后，就能按已有规则上网，无需逐台安装代理客户端或填写代理地址。需要代理的设备接入这个 Wi-Fi，其他设备继续使用日常网络；绑定、运行状态和健康检测，都可以在梅林后台统一管理。
 
-[快速开始](#快速开始) · [兼容要求](#环境要求与兼容性) · [下载安装包](https://github.com/Terryyyds/ssid-for-clash/archive/refs/heads/main.tar.gz)
+[快速开始](#快速开始) · [兼容要求](#环境要求与兼容性) · [下载安装包（Latest Release）](https://github.com/Terryyyds/ssid-for-clash/releases/latest)
 
 ## 它解决什么问题？
 
@@ -62,12 +62,12 @@ SSID for Clash (Merlin) 把这个选择变成了连接哪个 Wi-Fi。配置好�
 
 > 请通过**主 Wi-Fi 或有线主 LAN**登录路由器操作，并保持 SSH 会话可用。
 
-下载[当前安装包](https://github.com/Terryyyds/ssid-for-clash/archive/refs/heads/main.tar.gz)，将文件保存为 `ssid-for-clash-main.tar.gz`。以下示例使用路由器地址 `192.168.50.1`、用户 `admin` 和 SSH 端口 `2222`，请按实际设置替换。
+打开 [Latest Release](https://github.com/Terryyyds/ssid-for-clash/releases/latest)，从 Assets 下载 `ssid-for-clash-<版本>.tar.gz` 安装包，并保存为 `ssid-for-clash-install.tar.gz`。以下示例使用路由器地址 `192.168.50.1`、用户 `admin` 和 SSH 端口 `2222`，请按实际设置替换。
 
 在电脑终端执行：
 
 ```sh
-scp -O -P 2222 ssid-for-clash-main.tar.gz admin@192.168.50.1:/tmp/
+scp -O -P 2222 ssid-for-clash-install.tar.gz admin@192.168.50.1:/tmp/
 ssh -p 2222 admin@192.168.50.1
 ```
 
@@ -75,8 +75,9 @@ ssh -p 2222 admin@192.168.50.1
 
 ```sh
 cd /tmp
-tar -xzf ssid-for-clash-main.tar.gz
-cd ssid-for-clash-main
+mkdir ssid-for-clash-install &&
+  tar -xzf ssid-for-clash-install.tar.gz -C ssid-for-clash-install --strip-components=1 &&
+  cd ssid-for-clash-install || exit 1
 
 sh install.sh --check
 sh install.sh --install
@@ -117,19 +118,23 @@ netstat -lnptu | grep -E ':1053|:17890|:7890|:9090'
 
 ---
 
-## 卸载与旧版迁移
+## 卸载、重装与旧版迁移
 
 ### 卸载（全新安装实例）
 
 请先通过主 LAN 在 Web UI 中点击 **解除绑定**，确认规则清理后再执行：
 
 ```sh
-cd /tmp/ssid-for-clash-main
+cd /tmp/ssid-for-clash-install
 sh uninstall.sh --check
 sh uninstall.sh --uninstall
 ```
 
 卸载器会核实无绑定与残留 `PW54_*` 规则，恢复原始 `clashUI.asp`、仅移除本插件注册的钩子/菜单/Cron，并将备份保留在 `/jffs/addons/proxy-wifi.removed-<timestamp>-<pid>`，不会改动 Mihomo YAML 或其他插件。
+
+### 已通过全新安装方式部署 2.x 的用户
+
+通过主 LAN 操作，先记录当前绑定的 SSID，并备份路由器设置和 JFFS。在后台解除绑定，再进入当前已安装版本的解包目录，执行 `sh uninstall.sh --check` 和 `sh uninstall.sh --uninstall`。将新版解压到干净目录，按「快速开始」重装并重新绑定。解除绑定后，专用 SSID 可能暂时恢复固件原有的上网路径。`upgrade.sh` 仅适用于匹配指定指纹的 1.x 安装。
 
 ### 旧 1.x 原位迁移（可选）
 

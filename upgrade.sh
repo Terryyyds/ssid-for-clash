@@ -1,5 +1,5 @@
 #!/bin/sh
-# SSID for Clash (Merlin) 2.0, legacy 1.x version-matched upgrade. No restart or YAML writes.
+# SSID for Clash (Merlin) 2.0.1, legacy 1.x version-matched upgrade. No restart or YAML writes.
 set -eu
 umask 077
 here=$(CDPATH= cd -P -- "$(dirname -- "$0")" && pwd -P)
